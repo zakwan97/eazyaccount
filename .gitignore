@@ -44,3 +44,6 @@ app.*.map.json
 
 # FVM Version Cache
 .fvm/
+# Supabase project settings (copy config/supabase.example.json)
+/config/supabase.json
+/supabase.txt

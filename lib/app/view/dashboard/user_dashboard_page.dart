@@ -4,11 +4,14 @@ import 'package:provider/provider.dart';
 import '../../../l10n/l10n.dart';
 import '../../model/network/error_model.dart';
 import '../../model/network/my_response.dart';
-import '../../model/transaction/transaction_model.dart';
+import '../../model/journal/journal_entry_model.dart';
+import '../../utils/app_sizer.dart';
+import '../../utils/constant.dart';
+import '../../utils/responsive.dart';
 import '../../viewmodel/dashboard/dashboard_view_model.dart';
 import '../base_stateful_page.dart';
 import 'widgets/summary_card.dart';
-import 'widgets/transaction_tile.dart';
+import 'widgets/recent_entry_tile.dart';
 
 class UserDashboardPage extends BaseStatefulPage {
   const UserDashboardPage({super.key});
@@ -27,7 +30,7 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
       if (!mounted) return;
       final vm = context.read<DashboardViewModel>();
       vm.reset(); // global VM: start each visit fresh
-      await vm.loadTransactions();
+      await vm.load();
     });
   }
 
@@ -35,14 +38,16 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
   ErrorModel? urgentError() => _urgentErrorObservable;
 
   @override
-  PreferredSizeWidget? appbar() => AppBar(title: Text(context.l10n.dashboardTitle));
+  PreferredSizeWidget? appbar() =>
+      AppBar(title: Text(context.l10n.dashboardTitle));
 
   @override
   Widget body() {
     _urgentErrorObservable = context.select<DashboardViewModel, ErrorModel>(
       (vm) => vm.urgentError,
     );
-    final response = context.select<DashboardViewModel, MyResponse<dynamic, dynamic>>(
+    final response =
+        context.select<DashboardViewModel, MyResponse<dynamic, dynamic>>(
       (vm) => vm.response,
     );
 
@@ -63,71 +68,287 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
 
     return Stack(
       children: [
-        RefreshIndicator(
-          onRefresh: () => context.read<DashboardViewModel>().loadTransactions(),
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverToBoxAdapter(child: _summary()),
-              _transactionList(),
-            ],
-          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final size = WindowSize.fromWidth(constraints.maxWidth);
+            return size.isExpanded
+                ? _twoPaneLayout()
+                : _singleColumnLayout(size, constraints.maxWidth);
+          },
         ),
         if (isLoading) buildLoadingIndicator(),
       ],
     );
   }
 
-  Widget _summary() => Consumer<DashboardViewModel>(
+  Future<void> _refresh() => context.read<DashboardViewModel>().load();
+
+  /// Phones and portrait tablets: one scrolling column, capped at
+  /// [Responsive.maxContentWidth] and centered.
+  Widget _singleColumnLayout(WindowSize size, double width) {
+    final gutter = AppSizer.sp16;
+    final sidePadding =
+        width > Responsive.maxContentWidth + gutter * 2 ? (width - Responsive.maxContentWidth) / 2 : gutter;
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(sidePadding, gutter, sidePadding, 0),
+            sliver: SliverToBoxAdapter(child: _summary(size)),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(sidePadding, AppSizer.sp24, sidePadding, AppSizer.sp8),
+            sliver: SliverToBoxAdapter(child: _recentHeader()),
+          ),
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(sidePadding, 0, sidePadding, gutter),
+            // Same white card the two-pane layout uses, so rotating feels consistent.
+            sliver: DecoratedSliver(
+              decoration: BoxDecoration(
+                color: CustomColors.surfaceDefault,
+                borderRadius: BorderRadius.circular(AppSizer.sp12),
+                border: Border.all(color: CustomColors.borderDefaultSub),
+              ),
+              sliver: SliverPadding(
+                padding: EdgeInsets.symmetric(vertical: AppSizer.sp4),
+                sliver: _recentList(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Landscape tablets: summary pane on the left, recent entries on the right.
+  Widget _twoPaneLayout() {
+    final gutter = AppSizer.sp24;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1280),
+        child: Padding(
+          padding: EdgeInsets.all(gutter),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: AppSizer.sp320,
+                child: SingleChildScrollView(child: _summary(WindowSize.expanded)),
+              ),
+              SizedBox(width: gutter),
+              Expanded(
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: RefreshIndicator(
+                    onRefresh: _refresh,
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
+                        SliverPadding(
+                          padding: EdgeInsets.fromLTRB(
+                            AppSizer.sp16,
+                            AppSizer.sp16,
+                            AppSizer.sp16,
+                            AppSizer.sp8,
+                          ),
+                          sliver: SliverToBoxAdapter(child: _recentHeader()),
+                        ),
+                        _recentList(),
+                        SliverToBoxAdapter(child: SizedBox(height: AppSizer.sp8)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Profit and loss, then financial position. Compact: headline on top,
+  /// the other two side by side. Medium: three in a row. Expanded: stacked
+  /// in the side pane.
+  Widget _summary(WindowSize size) => Consumer<DashboardViewModel>(
         builder: (context, vm, _) {
           final l10n = context.l10n;
           final state = vm.state;
-          final lastUpdated = state.lastUpdated;
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SummaryCard(label: l10n.balance, amount: state.balance),
-                const SizedBox(height: 12),
-                Row(
+          final spacing = AppSizer.sp12;
+          final isLoss = state.netIncome < 0;
+
+          final netIncome = SummaryCard(
+            label: isLoss ? l10n.netLoss : l10n.netProfit,
+            amount: state.netIncome.abs(),
+            icon: Icons.account_balance_wallet_outlined,
+            highlighted: true,
+          );
+          final revenue = SummaryCard(
+            label: l10n.accountTypeRevenue,
+            amount: state.revenue,
+            icon: Icons.south_west_rounded,
+            accentColor: CustomColors.iconSuccess,
+            accentSurface: CustomColors.surfaceSuccessSubdued,
+          );
+          final expenses = SummaryCard(
+            label: l10n.accountTypeExpense,
+            amount: state.expenses,
+            icon: Icons.north_east_rounded,
+            accentColor: CustomColors.iconCritical,
+            accentSurface: CustomColors.surfaceCriticalSubdued,
+          );
+          final assets = SummaryCard(
+            label: l10n.accountTypeAsset,
+            amount: state.assets,
+            icon: Icons.inventory_2_outlined,
+          );
+          final liabilities = SummaryCard(
+            label: l10n.accountTypeLiability,
+            amount: state.liabilities,
+            icon: Icons.credit_card_outlined,
+            accentColor: CustomColors.iconWarning,
+            accentSurface: CustomColors.surfaceWarningSubdued,
+          );
+          final equity = SummaryCard(
+            label: l10n.accountTypeEquity,
+            amount: state.equity,
+            icon: Icons.person_outline,
+          );
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _sectionTitle(l10n.profitAndLossLabel),
+              _trio(size, netIncome, revenue, expenses, spacing),
+              SizedBox(height: AppSizer.sp20),
+              _sectionTitle(l10n.financialPositionLabel),
+              _trio(size, assets, liabilities, equity, spacing),
+              SizedBox(height: AppSizer.sp8),
+              _equationCheck(state),
+            ],
+          );
+        },
+      );
+
+  Widget _trio(WindowSize size, Widget first, Widget second, Widget third, double spacing) => switch (size) {
+        WindowSize.compact => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              first,
+              SizedBox(height: spacing),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: SummaryCard(label: l10n.income, amount: state.totalIncome),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: SummaryCard(label: l10n.expense, amount: state.totalExpense),
-                    ),
+                    Expanded(child: second),
+                    SizedBox(width: spacing),
+                    Expanded(child: third),
                   ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  l10n.transactionCount(state.transactions.length),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                if (lastUpdated != null)
-                  Text(
-                    l10n.lastUpdated(lastUpdated),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+              ),
+            ],
+          ),
+        WindowSize.medium => IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: first),
+                SizedBox(width: spacing),
+                Expanded(child: second),
+                SizedBox(width: spacing),
+                Expanded(child: third),
               ],
             ),
+          ),
+        WindowSize.expanded => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [first, SizedBox(height: spacing), second, SizedBox(height: spacing), third],
+          ),
+      };
+
+  Widget _sectionTitle(String text) => Padding(
+        padding: EdgeInsets.only(bottom: AppSizer.sp8, left: AppSizer.sp2),
+        child: Text(
+          text,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: CustomColors.textSecondary,
+              ),
+        ),
+      );
+
+  /// Teaching aid: the accounting equation, checked against the ledger.
+  Widget _equationCheck(DashboardState state) {
+    final holds = state.equationHolds;
+    return Row(
+      children: [
+        Icon(
+          holds ? Icons.check_circle : Icons.error_outline,
+          size: AppSizer.sp16,
+          color: holds ? CustomColors.iconSuccess : CustomColors.iconCritical,
+        ),
+        SizedBox(width: AppSizer.sp6),
+        Expanded(
+          child: Text(
+            context.l10n.accountingEquation,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: holds ? CustomColors.textSuccessNew : CustomColors.textCritcal,
+                ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _recentHeader() => Consumer<DashboardViewModel>(
+        builder: (context, vm, _) {
+          final l10n = context.l10n;
+          final textTheme = Theme.of(context).textTheme;
+          final lastUpdated = vm.state.lastUpdated;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.recentEntriesTitle,
+                style: textTheme.titleSmall?.copyWith(color: CustomColors.textDefault),
+              ),
+              if (lastUpdated != null) ...[
+                SizedBox(height: AppSizer.sp2),
+                Text(
+                  l10n.lastUpdated(lastUpdated),
+                  style: textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary),
+                ),
+              ],
+            ],
           );
         },
       );
 
   /// Hot path: rebuild only when the list instance changes. State is
   /// immutable, so a new list means new data.
-  Widget _transactionList() => Selector<DashboardViewModel, List<TransactionModel>>(
-        selector: (_, vm) => vm.state.transactions,
-        shouldRebuild: (prev, next) => !identical(prev, next),
-        builder: (context, transactions, _) => SliverList.builder(
-          itemCount: transactions.length,
-          itemBuilder: (_, i) => TransactionTile(
-            key: ValueKey(transactions[i].id),
-            transaction: transactions[i],
-          ),
-        ),
+  Widget _recentList() => Selector<DashboardViewModel, (List<JournalEntryModel>, bool)>(
+        selector: (_, vm) => (vm.state.recentEntries, vm.state.lastUpdated != null),
+        shouldRebuild: (prev, next) => !identical(prev.$1, next.$1) || prev.$2 != next.$2,
+        builder: (context, data, _) {
+          final (entries, loaded) = data;
+          if (entries.isEmpty) {
+            return SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.all(AppSizer.sp16),
+                child: Text(
+                  loaded ? context.l10n.noPostedEntries : '',
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary),
+                ),
+              ),
+            );
+          }
+          return SliverList.separated(
+            itemCount: entries.length,
+            separatorBuilder: (_, __) => const Divider(height: 1),
+            itemBuilder: (_, i) => RecentEntryTile(key: ValueKey(entries[i].id), entry: entries[i]),
+          );
+        },
       );
 }

@@ -10,7 +10,10 @@ and cannot resolve `supabase_flutter`; its `gen-l10n` also empties `lib/l10n/gen
 - Analyze: `.fvm/flutter_sdk/bin/flutter analyze lib test`
 - Test: `.fvm/flutter_sdk/bin/flutter test`
 - Regenerate strings: `.fvm/flutter_sdk/bin/flutter gen-l10n`
-- Run: `.fvm/flutter_sdk/bin/flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...`
+- Run: `.fvm/flutter_sdk/bin/flutter run --dart-define-from-file=config/supabase.json`
+  (git-ignored; copy `config/supabase.example.json`). VS Code's launch.json passes the same flag.
+  Only the publishable key belongs there — never the service_role/secret key.
+- Database: migrations in `supabase/migrations/`, applied in filename order.
 
 ## Architecture
 

@@ -45,6 +45,10 @@ class BaseViewModel with ChangeNotifier {
     super.dispose();
   }
 
+  /// True for a 401/403 result, which must go through [notify] so the
+  /// view shows "session expired".
+  bool isUrgent(MyResponse<dynamic, dynamic> r) => _urgentStatusCode(r) != null;
+
   void _resetUrgent() => urgentError = const ErrorModel(HttpErrorCode.none);
 
   int? _urgentStatusCode(MyResponse<dynamic, dynamic> r) {

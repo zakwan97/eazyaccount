@@ -2,7 +2,7 @@
     <!-- Required for Supabase and other network calls in release builds. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="upsi_accounting"
+        android:label="EazyAccounting"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

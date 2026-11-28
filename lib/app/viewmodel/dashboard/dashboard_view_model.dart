@@ -1,15 +1,29 @@
+import '../../../l10n/l10n.dart';
+import '../../model/journal/journal_entry_model.dart';
 import '../../model/network/my_response.dart';
-import '../../model/transaction/transaction_model.dart';
-import '../../repository/dashboard_repository.dart';
+import '../../model/report/report_models.dart';
+import '../../repository/journal_repository.dart';
+import '../../repository/report_repository.dart';
+import '../../utils/dates.dart';
 import '../base_view_model.dart';
 
 part 'dashboard_state.dart';
 
 class DashboardViewModel extends BaseViewModel {
-  DashboardViewModel({DashboardRepository? repository})
-      : _repository = repository ?? DashboardRepository();
+  /// [companyId] is resolved lazily from `CompanyViewModel`.
+  DashboardViewModel({
+    required String? Function() companyId,
+    ReportRepository? reportRepository,
+    JournalRepository? journalRepository,
+  })  : _companyId = companyId,
+        _reports = reportRepository ?? ReportRepository(),
+        _journal = journalRepository ?? JournalRepository();
 
-  final DashboardRepository _repository;
+  static const int recentCount = 5;
+
+  final String? Function() _companyId;
+  final ReportRepository _reports;
+  final JournalRepository _journal;
 
   DashboardState _state = const DashboardState();
   DashboardState get state => _state;
@@ -26,21 +40,32 @@ class DashboardViewModel extends BaseViewModel {
     _updateState(const DashboardState());
   }
 
-  Future<void> loadTransactions() async {
+  /// Trial balance as at today and the latest posted entries, in parallel.
+  Future<void> load() async {
+    final companyId = _companyId();
     if (_state.isLoading) return;
+    if (companyId == null) {
+      notify(MyResponse.error(S.current.errorGeneric));
+      return;
+    }
     _updateState(_state.copyWith(isLoading: true));
 
-    final res = await _repository.getTransactions();
+    final (tb, recent) = await (
+      _reports.getTrialBalance(companyId: companyId, asOf: Dates.today()),
+      _journal.getEntries(companyId: companyId, filter: JournalFilter.posted),
+    ).wait;
 
-    if (res.status == ResponseStatus.COMPLETE) {
+    if (tb.isComplete && recent.isComplete) {
       _updateState(_state.copyWith(
         isLoading: false,
-        transactions: res.data ?? const [],
+        trialBalance: tb.data,
+        recentEntries: (recent.data ?? const []).take(recentCount).toList(),
         lastUpdated: DateTime.now(),
       ));
     } else {
-      _state = _state.copyWith(isLoading: false); // no notify: notify() below rebuilds once
-      notify(res);
+      _state = _state.copyWith(
+          isLoading: false); // no notify: notify() below rebuilds once
+      notify(tb.isComplete ? recent : tb);
     }
   }
 }

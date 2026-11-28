@@ -5,6 +5,7 @@ import '../../l10n/l10n.dart';
 import '../model/network/error_model.dart';
 import '../model/network/my_response.dart';
 import '../viewmodel/auth/auth_view_model.dart';
+import 'widgets/app_dialog.dart';
 
 abstract class BaseStatefulPage extends StatefulWidget {
   const BaseStatefulPage({super.key});
@@ -48,13 +49,12 @@ abstract class BaseStatefulState<T extends BaseStatefulPage> extends State<T> {
     await showDialog<R>(
       context: context,
       barrierDismissible: !isUrgent,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(isUrgent ? l10n.sessionExpiredTitle : l10n.errorTitle),
-        content: Text(
-          isUrgent
-              ? (urgent?.errorMessage ?? l10n.sessionExpiredMessage)
-              : errorMessageOf(response.error),
-        ),
+      builder: (dialogContext) => AppDialog.alert(
+        dialogContext,
+        title: isUrgent ? l10n.sessionExpiredTitle : l10n.errorTitle,
+        content: isUrgent
+            ? (urgent?.errorMessage ?? l10n.sessionExpiredMessage)
+            : errorMessageOf(response.error),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
@@ -69,8 +69,8 @@ abstract class BaseStatefulState<T extends BaseStatefulPage> extends State<T> {
     if (isUrgent) await onSessionExpired();
   }
 
-  /// Default: clear the session and go back to the first route.
-  /// Point this at the login route once one exists.
+  /// Default: clear the session and go back to the first route, where
+  /// `AuthGate` then shows the login page.
   Future<void> onSessionExpired() async {
     await context.read<AuthViewModel>().logout();
     if (!mounted) return;

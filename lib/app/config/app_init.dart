@@ -4,7 +4,7 @@ import 'package:logging/logging.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Pass at build/run time:
-///   flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...
+///   flutter run --dart-define-from-file=config/supabase.json
 const String _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const String _supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 

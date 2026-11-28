@@ -1,6 +1,6 @@
 {
-    "name": "upsi_accounting",
-    "short_name": "upsi_accounting",
+    "name": "EazyAccounting",
+    "short_name": "EazyAccounting",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0F2A22",

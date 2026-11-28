@@ -49,12 +49,29 @@ int? statusCodeOf(Object? error) {
   return null;
 }
 
+/// Postgres error code (e.g. `23505` unique violation) of a PostgREST error.
+String? postgresCodeOf(Object? error) => error is PostgrestException ? error.code : null;
+
+/// Postgres codes with the same meaning in every feature.
+const String pgUniqueViolation = '23505';
+const String pgForeignKeyViolation = '23503';
+const String pgInsufficientPrivilege = '42501';
+
+/// `.single()` matched no row: usually RLS hid it from the caller.
+const String postgrestNoRows = 'PGRST116';
+
 /// User-facing message for an error coming out of a repository.
 ///
-/// Repositories return already-localized `String` errors for parsing
-/// failures. Raw backend exceptions fall back to the generic message,
+/// Repositories return already-localized `String` errors for known cases
+/// (parsing failures, duplicates). Permission and network errors are mapped
+/// here; other raw backend exceptions fall back to the generic message,
 /// since their text isn't localized.
 String errorMessageOf(Object? error) {
   if (error is String && error.isNotEmpty) return error;
+  final pgCode = postgresCodeOf(error);
+  if (pgCode == pgInsufficientPrivilege || pgCode == postgrestNoRows) {
+    return S.current.errorNoPermission;
+  }
+  if (error is AuthRetryableFetchException) return S.current.errorNetwork;
   return S.current.errorGeneric;
 }

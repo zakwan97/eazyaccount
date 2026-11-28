@@ -161,8 +161,25 @@ class CustomColors {
   static const Color easyInvestGradientEnd = Color(0xFFC8E3FF);
 }
 
+/// Font families declared in `pubspec.yaml`. Use [family], not `name`:
+/// family names are case-sensitive and must match the pubspec exactly.
 enum FontFamily {
-  roboto,
-  robotoMono,
-  openSans,
+  roboto('Roboto'),
+  robotoMono('RobotoMono'),
+  openSans('OpenSans');
+
+  const FontFamily(this.family);
+
+  final String family;
+}
+
+enum CustomTextFormFieldTheme {
+  ///Display the initialValue in a Text widget without enabling user to edit, use for showing, displaying data.
+  display,
+  edit,
+}
+
+class DecimalPlaces {
+  static const int min = 2;
+  static const int max = 8;
 }
