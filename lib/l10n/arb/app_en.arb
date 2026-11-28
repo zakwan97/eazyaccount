@@ -1,0 +1,57 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "eazyAccounting",
+  "@appTitle": { "description": "App name shown in the title bar and task switcher. Do not translate." },
+
+  "dashboardTitle": "Dashboard",
+  "accountTitle": "Account",
+  "settingsTitle": "Settings",
+  "languageLabel": "Language",
+
+  "actionSave": "Save",
+  "actionCancel": "Cancel",
+  "actionDelete": "Delete",
+  "actionEdit": "Edit",
+  "actionRetry": "Retry",
+
+  "income": "Income",
+  "expense": "Expense",
+  "balance": "Balance",
+  "transactions": "Transactions",
+
+  "greeting": "Hello, {name}",
+  "@greeting": {
+    "description": "Greeting on the dashboard header.",
+    "placeholders": { "name": { "type": "String", "example": "Aisyah" } }
+  },
+
+  "transactionCount": "{count, plural, =0{No transactions} =1{1 transaction} other{{count} transactions}}",
+  "@transactionCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "amount": "{value}",
+  "@amount": {
+    "description": "A money amount formatted in Malaysian Ringgit for the current locale.",
+    "placeholders": {
+      "value": {
+        "type": "double",
+        "format": "currency",
+        "optionalParameters": { "symbol": "RM ", "decimalDigits": 2 }
+      }
+    }
+  },
+
+  "lastUpdated": "Last updated {date}",
+  "@lastUpdated": {
+    "placeholders": { "date": { "type": "DateTime", "format": "yMMMd" } }
+  },
+
+  "errorGeneric": "Something went wrong. Please try again.",
+
+  "actionOk": "OK",
+  "errorTitle": "Error",
+  "sessionExpiredTitle": "Session expired",
+  "sessionExpiredMessage": "Your session has expired. Please log in again."
+}

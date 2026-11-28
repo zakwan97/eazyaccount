@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required for Supabase and other network calls in release builds. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="upsi_accounting"
         android:name="${applicationName}"
