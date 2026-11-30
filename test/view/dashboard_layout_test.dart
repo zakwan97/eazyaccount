@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:upsi_accounting/app/model/company/company_model.dart';
+import 'package:upsi_accounting/app/model/network/my_response.dart';
 import 'package:upsi_accounting/app/view/app.dart';
 import 'package:upsi_accounting/app/view/dashboard/user_dashboard_page.dart';
 import 'package:upsi_accounting/app/view/dashboard/widgets/recent_entry_tile.dart';
 import 'package:upsi_accounting/app/view/dashboard/widgets/summary_card.dart';
 import 'package:upsi_accounting/app/viewmodel/auth/auth_view_model.dart';
+import 'package:upsi_accounting/app/viewmodel/company/company_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/dashboard/dashboard_view_model.dart';
 
-import '../viewmodel/auth_and_company_view_model_test.dart' show FakeAuthRepository;
+import '../viewmodel/auth_and_company_view_model_test.dart' show FakeAuthRepository, FakeCompanyRepository;
+import '../viewmodel/inventory_view_models_test.dart' show FakeInventoryRepository;
 import '../viewmodel/journal_view_models_test.dart' show FakeJournalRepository, entry;
 import '../viewmodel/report_view_models_test.dart' show FakeReportRepository;
 
@@ -24,14 +28,25 @@ Future<void> _pumpAt(WidgetTester tester, Size size) async {
       entry('2', no: 1, date: DateTime(2026, 11, 2)),
     ];
 
+  final company = CompanyViewModel(
+    repository: FakeCompanyRepository()
+      ..membership = MyResponse.complete(const MembershipModel(
+        company: CompanyModel(id: 'c1', name: 'Kedai Ali'),
+        role: MemberRole.owner,
+      )),
+  );
+  await company.load();
+
   await tester.pumpWidget(MultiProvider(
     providers: [
+      ChangeNotifierProvider.value(value: company),
       ChangeNotifierProvider(create: (_) => AuthViewModel(repository: FakeAuthRepository())),
       ChangeNotifierProvider(
         create: (_) => DashboardViewModel(
           companyId: () => 'c1',
           reportRepository: FakeReportRepository(),
           journalRepository: journal,
+          inventoryRepository: FakeInventoryRepository(),
         ),
       ),
     ],
@@ -53,22 +68,33 @@ void main() {
     testWidgets('dashboard lays out without overflow on $name', (tester) async {
       await _pumpAt(tester, size);
       expect(tester.takeException(), isNull);
-      expect(find.byType(SummaryCard), findsNWidgets(6));
-      expect(find.text('Net profit'), findsOneWidget);
-      expect(find.text('Recent journal entries'), findsOneWidget);
+      expect(find.text('Kedai Ali'), findsOneWidget); // shop name in the app bar
+      expect(find.byType(SummaryCard), findsNWidgets(2));
+      expect(find.text('Money you have now'), findsOneWidget);
+      expect(find.text('Sales today'), findsOneWidget);
+      expect(find.text('This month'), findsOneWidget);
+      expect(find.text('Owner put money in'), findsOneWidget);
       // Lazily built: on a phone the second tile is below the fold.
-      await tester.scrollUntilVisible(find.text('JE-0001 · Nov 2, 2026'), 200,
+      await tester.scrollUntilVisible(find.text('Journal entry · Nov 2, 2026 · JE-0001'), 200,
           scrollable: find.byType(Scrollable).last);
       expect(find.byType(RecentEntryTile), findsNWidgets(2));
-      expect(find.text('Assets = Liabilities + Equity + Net profit'), findsOneWidget);
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
     });
   }
 
-  testWidgets('summary cards share one row per section on tablet portrait', (tester) async {
+  testWidgets('tablet portrait puts money and today side by side', (tester) async {
     await _pumpAt(tester, const Size(820, 1180));
-    final ys = tester.widgetList(find.byType(SummaryCard)).map((w) => tester.getTopLeft(find.byWidget(w)).dy).toSet();
-    expect(ys, hasLength(2));
+    final xs = tester.widgetList(find.byType(SummaryCard)).map((w) => tester.getTopLeft(find.byWidget(w)).dx).toSet();
+    expect(xs, hasLength(2));
+  });
+
+  testWidgets('tapping an activity shows its accounting entry', (tester) async {
+    await _pumpAt(tester, const Size(390, 844));
+    final tile = find.text('Journal entry · Nov 3, 2026 · JE-0002');
+    await tester.scrollUntilVisible(tile, 200, scrollable: find.byType(Scrollable).last);
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(find.text('Accounting entry'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('tablet landscape uses two panes', (tester) async {

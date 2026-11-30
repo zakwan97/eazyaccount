@@ -12,10 +12,14 @@ import '../../utils/responsive.dart';
 import '../../viewmodel/company/company_view_model.dart';
 import '../../viewmodel/journal/journal_view_model.dart';
 import '../base_stateful_page.dart';
+import '../widgets/app_date_picker.dart';
 import '../widgets/app_dialog.dart';
+import '../widgets/form_fields.dart';
 import 'journal_entry_form_page.dart';
 import 'widgets/entry_labels.dart';
 import 'widgets/journal_entry_card.dart';
+import '../reports/widgets/export_pdf_button.dart';
+import '../../utils/report_pdf.dart';
 
 class JournalPage extends BaseStatefulPage {
   const JournalPage({super.key});
@@ -41,14 +45,36 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
   @override
   ErrorModel? urgentError() => _urgentErrorObservable;
 
+  /// The export button prints the entries currently listed (filter and
+  /// pages loaded).
   @override
-  PreferredSizeWidget? appbar() => AppBar(title: Text(context.l10n.journalTitle));
+  PreferredSizeWidget? appbar() => AppBar(
+        title: Text(context.l10n.journalTitle),
+        actions: [
+          Consumer<JournalViewModel>(
+            builder: (context, vm, _) {
+              final entries = vm.state.entries;
+              return ExportPdfButton(
+                fileName:
+                    pdfFileName(context.l10n.journalTitle, DateTime.now()),
+                build: entries.isEmpty
+                    ? null
+                    : (pdf) => pdf.journal(entries,
+                        subtitle: vm.state.filter.label(context)),
+              );
+            },
+          ),
+        ],
+      );
 
   @override
   Widget? floatingActionButton() {
-    final canEdit = context.select<CompanyViewModel, bool>((vm) => vm.state.canEditBooks);
+    final canEdit =
+        context.select<CompanyViewModel, bool>((vm) => vm.state.canEditBooks);
     if (!canEdit) return null;
     return FloatingActionButton.extended(
+      // Home tabs stay alive together; each FAB needs its own hero tag.
+      heroTag: 'journal-fab',
       backgroundColor: CustomColors.actionPrimaryDefault,
       onPressed: () => _openForm(),
       icon: const Icon(Icons.add),
@@ -61,7 +87,9 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
     if (!mounted || saved == null) return;
     context.read<JournalViewModel>().upsert(saved);
     final no = saved.entryNo;
-    showSnackBarMessage(no == null ? context.l10n.entrySaved : context.l10n.entryPosted(formatEntryNo(no)));
+    showSnackBarMessage(no == null
+        ? context.l10n.entrySaved
+        : context.l10n.entryPosted(formatEntryNo(no)));
   }
 
   Future<void> _onAction(JournalEntryModel entry, EntryAction action) async {
@@ -71,13 +99,17 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
       case EntryAction.edit:
         await _openForm(entry);
       case EntryAction.post:
-        if (!await _confirm(l10n.postEntryTitle, l10n.postEntryMessage, l10n.actionPost)) return;
+        if (!await _confirm(l10n.postEntryTitle, l10n.postEntryMessage, l10n.actionPost)) {
+          return;
+        }
         final posted = await vm.post(entry);
         final no = posted?.entryNo;
         if (!mounted || no == null) return;
         showSnackBarMessage(l10n.entryPosted(formatEntryNo(no)));
       case EntryAction.delete:
-        if (!await _confirm(l10n.deleteDraftTitle, l10n.deleteDraftMessage, l10n.actionDelete)) return;
+        if (!await _confirm(l10n.deleteDraftTitle, l10n.deleteDraftMessage, l10n.actionDelete)) {
+          return;
+        }
         final deleted = await vm.deleteDraft(entry);
         if (!mounted || !deleted) return;
         showSnackBarMessage(l10n.entryDeleted);
@@ -104,7 +136,9 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
           title: l10n.reverseEntryTitle(formatEntryNo(no)),
           content: l10n.reverseEntryMessage(date),
           actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.actionCancel)),
+            TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(l10n.actionCancel)),
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop('date'),
               child: Text(l10n.actionChangeDate),
@@ -118,18 +152,18 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
       );
       if (!mounted || choice == null) return;
       if (choice == 'ok') break;
-      final picked = await showDatePicker(
-        context: context,
-        helpText: l10n.reversalDateHelp,
+      final picked = await showAppDatePicker(
+        context,
+        title: l10n.reversalDateHelp,
         initialDate: date,
         firstDate: entry.date,
-        lastDate: DateTime(2100),
       );
       if (picked != null) date = picked;
     }
 
     if (!mounted) return;
-    final reversal = await context.read<JournalViewModel>().reverse(entry, date);
+    final reversal =
+        await context.read<JournalViewModel>().reverse(entry, date);
     final newNo = reversal?.entryNo;
     if (!mounted || newNo == null) return;
     showSnackBarMessage(l10n.entryReversed(formatEntryNo(newNo)));
@@ -147,7 +181,9 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(context.l10n.actionCancel),
           ),
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(action)),
+          TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(action)),
         ],
       ),
     );
@@ -156,16 +192,21 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
 
   @override
   Widget body() {
-    _urgentErrorObservable = context.select<JournalViewModel, ErrorModel>((vm) => vm.urgentError);
-    final response = context.select<JournalViewModel, MyResponse<dynamic, dynamic>>((vm) => vm.response);
+    _urgentErrorObservable =
+        context.select<JournalViewModel, ErrorModel>((vm) => vm.urgentError);
+    final response =
+        context.select<JournalViewModel, MyResponse<dynamic, dynamic>>(
+            (vm) => vm.response);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || response.status != ResponseStatus.ERROR) return;
       showErrorAlertDialog<void>(response: response);
       context.read<JournalViewModel>().consumed();
     });
 
-    final isLoading = context.select<JournalViewModel, bool>((vm) => vm.state.isLoading);
-    final canEdit = context.select<CompanyViewModel, bool>((vm) => vm.state.canEditBooks);
+    final isLoading =
+        context.select<JournalViewModel, bool>((vm) => vm.state.isLoading);
+    final canEdit =
+        context.select<CompanyViewModel, bool>((vm) => vm.state.canEditBooks);
 
     return Stack(
       children: [
@@ -174,7 +215,8 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverToBoxAdapter(child: ResponsiveCenter(maxWidth: 960, child: _filters())),
+              SliverToBoxAdapter(
+                  child: ResponsiveCenter(maxWidth: 960, child: _filters())),
               _entries(canEdit),
               SliverToBoxAdapter(child: SizedBox(height: AppSizer.sp96)),
             ],
@@ -186,15 +228,18 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
   }
 
   Widget _filters() {
-    final filter = context.select<JournalViewModel, JournalFilter>((vm) => vm.state.filter);
+    final filter = context
+        .select<JournalViewModel, JournalFilter>((vm) => vm.state.filter);
     return Padding(
-      padding: EdgeInsets.fromLTRB(AppSizer.sp16, AppSizer.sp12, AppSizer.sp16, AppSizer.sp4),
+      padding: EdgeInsets.fromLTRB(
+          AppSizer.sp16, AppSizer.sp12, AppSizer.sp16, AppSizer.sp4),
       child: Wrap(
         spacing: AppSizer.sp8,
         children: [
           for (final f in JournalFilter.values)
             ChoiceChip(
-              label: Text(f.label(context)),
+              label: Text(f.label(context),
+                  style: chipLabelStyle2(context, selected: f == filter)),
               selected: f == filter,
               selectedColor: CustomColors.surfacePrimaryDefault,
               onSelected: (_) => context.read<JournalViewModel>().setFilter(f),
@@ -218,15 +263,19 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.menu_book_outlined, size: AppSizer.sp48, color: CustomColors.iconDefault),
+                            Icon(Icons.menu_book_outlined,
+                                size: AppSizer.sp48,
+                                color: CustomColors.iconDefault),
                             SizedBox(height: AppSizer.sp12),
-                            Text(context.l10n.noEntries, style: textTheme.labelLarge),
+                            Text(context.l10n.noEntries,
+                                style: textTheme.labelLarge),
                             if (canEdit) ...[
                               SizedBox(height: AppSizer.sp4),
                               Text(
                                 context.l10n.noEntriesHint,
                                 textAlign: TextAlign.center,
-                                style: textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary),
+                                style: textTheme.labelMedium?.copyWith(
+                                    color: CustomColors.textSecondary),
                               ),
                             ],
                           ],
@@ -245,7 +294,9 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
                   child: Center(
                     child: state.isLoadingMore
                         ? const CircularProgressIndicator()
-                        : OutlinedButton(onPressed: vm.loadMore, child: Text(context.l10n.actionLoadMore)),
+                        : OutlinedButton(
+                            onPressed: vm.loadMore,
+                            child: Text(context.l10n.actionLoadMore)),
                   ),
                 );
               }
@@ -253,7 +304,8 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
               return ResponsiveCenter(
                 maxWidth: 960,
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(AppSizer.sp16, AppSizer.sp6, AppSizer.sp16, AppSizer.sp6),
+                  padding: EdgeInsets.fromLTRB(
+                      AppSizer.sp16, AppSizer.sp6, AppSizer.sp16, AppSizer.sp6),
                   child: JournalEntryCard(
                     key: ValueKey(entry.id),
                     entry: entry,

@@ -73,6 +73,8 @@ class LedgerViewModel extends BaseViewModel {
 
   Future<void> refresh() => _load();
 
+  void setTAccount(bool value) => _updateState(_state.copyWith(tAccount: value));
+
   Future<void> _load() async {
     final accountId = _state.accountId;
     if (accountId == null) return;

@@ -1,9 +1,26 @@
 part of 'trial_balance_view_model.dart';
 
+/// Which entries of the as-at date's fiscal year are included.
+enum TrialBalanceMode {
+  /// Before this year's adjusting and closing entries.
+  unadjusted(includeAdjusting: false, includeClosing: false),
+
+  /// After adjusting entries, before closing entries.
+  adjusted(includeAdjusting: true, includeClosing: false),
+
+  /// After closing entries: only permanent accounts remain.
+  postClosing(includeAdjusting: true, includeClosing: true);
+
+  const TrialBalanceMode({required this.includeAdjusting, required this.includeClosing});
+
+  final bool includeAdjusting;
+  final bool includeClosing;
+}
+
 class TrialBalanceState {
   const TrialBalanceState({
     required this.asOf,
-    this.adjusted = true,
+    this.mode = TrialBalanceMode.adjusted,
     this.hideZero = true,
     this.model,
     this.isLoading = false,
@@ -11,8 +28,7 @@ class TrialBalanceState {
 
   final DateTime asOf;
 
-  /// False shows the unadjusted trial balance (no adjusting entries).
-  final bool adjusted;
+  final TrialBalanceMode mode;
 
   /// Hide accounts whose activity nets to zero.
   final bool hideZero;
@@ -26,14 +42,14 @@ class TrialBalanceState {
 
   TrialBalanceState copyWith({
     DateTime? asOf,
-    bool? adjusted,
+    TrialBalanceMode? mode,
     bool? hideZero,
     TrialBalanceModel? model,
     bool? isLoading,
   }) =>
       TrialBalanceState(
         asOf: asOf ?? this.asOf,
-        adjusted: adjusted ?? this.adjusted,
+        mode: mode ?? this.mode,
         hideZero: hideZero ?? this.hideZero,
         model: model ?? this.model,
         isLoading: isLoading ?? this.isLoading,

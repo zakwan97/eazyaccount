@@ -17,9 +17,11 @@ import '../accounts/widgets/account_labels.dart';
 import '../base_stateful_page.dart';
 import '../journal/widgets/account_picker_field.dart';
 import 'widgets/report_widgets.dart';
+import 'widgets/export_pdf_button.dart';
+import '../../utils/report_pdf.dart';
 
 /// General ledger of one account: balance b/f, posted lines with a running
-/// balance, balance c/d.
+/// balance, balance c/d; or the same as a textbook T-account.
 class LedgerPage extends BaseStatefulPage {
   const LedgerPage({super.key});
 
@@ -62,7 +64,23 @@ class _LedgerPageState extends BaseStatefulState<LedgerPage> {
   ErrorModel? urgentError() => _urgentErrorObservable;
 
   @override
-  PreferredSizeWidget? appbar() => AppBar(title: Text(context.l10n.ledgerTitle));
+  PreferredSizeWidget? appbar() => AppBar(
+        title: Text(context.l10n.ledgerTitle),
+        actions: [
+          Consumer<LedgerViewModel>(
+            builder: (context, vm, _) {
+              final (ledger, account) = (vm.state.ledger, vm.state.account);
+              return ExportPdfButton(
+                fileName: pdfFileName('${context.l10n.ledgerTitle} ${account?.code ?? ''}', vm.state.to),
+                build: ledger == null || account == null || vm.state.isLoading
+                    ? null
+                    : (pdf) => pdf.ledger(ledger, account,
+                        from: vm.state.from, to: vm.state.to, tAccount: vm.state.tAccount),
+              );
+            },
+          ),
+        ],
+      );
 
   @override
   Widget body() {
@@ -190,7 +208,22 @@ class _LedgerPageState extends BaseStatefulState<LedgerPage> {
                     style: textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary),
                   ),
                   SizedBox(height: AppSizer.sp12),
-                  if (compact)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SegmentedButton<bool>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(value: false, label: Text(l10n.ledgerViewRunning)),
+                        ButtonSegment(value: true, label: Text(l10n.ledgerViewTAccount)),
+                      ],
+                      selected: {state.tAccount},
+                      onSelectionChanged: (v) => vm.setTAccount(v.first),
+                    ),
+                  ),
+                  SizedBox(height: AppSizer.sp12),
+                  if (state.tAccount)
+                    ..._tAccountRows(ledger, dateFmt, locale, compact, state.from, state.to)
+                  else if (compact)
                     ..._compactRows(ledger, dateFmt, locale, amountWidth)
                   else
                     ..._tableRows(ledger, dateFmt, locale, amountWidth),
@@ -342,6 +375,101 @@ class _LedgerPageState extends BaseStatefulState<LedgerPage> {
       ],
       if (ledger.lines.isEmpty) _noActivity(),
       summary(l10n.balanceCarriedDown, ledger.closingBalance),
+    ];
+  }
+
+  /// Dr | Cr side by side (stacked on phones), each Date | Particulars |
+  /// Folio | Amount, balanced off with c/d and brought down.
+  List<Widget> _tAccountRows(
+    LedgerModel ledger,
+    DateFormat dateFmt,
+    String locale,
+    bool compact,
+    DateTime from,
+    DateTime to,
+  ) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final t = TAccountModel.fromLedger(
+      ledger,
+      from: from,
+      to: to,
+      balanceBd: l10n.balanceBd,
+      balanceCd: l10n.balanceCd,
+      sundries: l10n.sundries,
+      folio: formatEntryNo,
+    );
+    final amountW = compact ? AppSizer.sp80 : AppSizer.sp96;
+    final small = textTheme.labelSmall;
+    final mono = textTheme.labelMedium?.copyWith(fontFamily: FontFamily.robotoMono.family);
+
+    Widget item(TAccountItem i) => Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSizer.sp4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(width: AppSizer.sp70, child: Text(DateFormat.MMMd(locale).format(i.date), style: small)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(i.particulars,
+                        style: textTheme.labelMedium?.copyWith(fontWeight: i.isBalance ? FontWeight.w700 : null)),
+                    if (i.folio case final f?)
+                      Text(f, style: small?.copyWith(color: CustomColors.textSecondary)),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: amountW,
+                child: Text(Money.format(i.amount, locale), textAlign: TextAlign.right, style: mono),
+              ),
+            ],
+          ),
+        );
+
+    Widget side(String title, List<TAccountItem> items, TAccountItem? bd) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+            const Divider(),
+            for (final i in items) item(i),
+            if (items.isEmpty) SizedBox(height: AppSizer.sp24),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                width: amountW,
+                padding: EdgeInsets.symmetric(vertical: AppSizer.sp4),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: CustomColors.textDefault),
+                    bottom: BorderSide(color: CustomColors.textDefault, width: 3),
+                  ),
+                ),
+                child: Text(Money.format(t.total, locale),
+                    textAlign: TextAlign.right, style: mono?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+            ),
+            if (bd != null) item(bd),
+          ],
+        );
+
+    final (bdDebit, bd) = t.broughtDown;
+    final debit = side(l10n.balanceDebit, t.debits, bdDebit ? bd : null);
+    final credit = side(l10n.balanceCredit, t.credits, bdDebit ? null : bd);
+    if (ledger.lines.isEmpty && ledger.openingBalance == 0) return [_noActivity()];
+    if (compact) return [debit, SizedBox(height: AppSizer.sp20), credit];
+    return [
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: debit),
+            const VerticalDivider(width: 32, thickness: 1.5, color: CustomColors.textDefault),
+            Expanded(child: credit),
+          ],
+        ),
+      ),
     ];
   }
 

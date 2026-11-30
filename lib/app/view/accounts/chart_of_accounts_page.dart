@@ -12,7 +12,7 @@ import '../../viewmodel/accounts/chart_of_accounts_view_model.dart';
 import '../../viewmodel/company/company_view_model.dart';
 import '../base_stateful_page.dart';
 import '../widgets/app_dialog.dart';
-import '../widgets/form_fields.dart';
+import '../widgets/custom_text_form_field.dart';
 import 'widgets/account_form_dialog.dart';
 import 'widgets/account_labels.dart';
 import 'widgets/account_tile.dart';
@@ -56,6 +56,8 @@ class _ChartOfAccountsPageState extends BaseStatefulState<ChartOfAccountsPage> {
     final canEdit = context.select<CompanyViewModel, bool>((vm) => vm.state.canEditBooks);
     if (!canEdit) return null;
     return FloatingActionButton.extended(
+      // Home tabs stay alive together; each FAB needs its own hero tag.
+      heroTag: 'accounts-fab',
       backgroundColor: CustomColors.actionPrimaryDefault,
       onPressed: () => _openForm(),
       icon: const Icon(Icons.add),
@@ -160,12 +162,14 @@ class _ChartOfAccountsPageState extends BaseStatefulState<ChartOfAccountsPage> {
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary),
               ),
             ),
-          TextField(
+          CustomTextFormField(
+            '',
             controller: _search,
-            decoration: appInputDecoration(
-              label: l10n.searchAccountsHint,
-              prefixIcon: const Icon(Icons.search),
-            ),
+            hintText: l10n.searchAccountsHint,
+            prefixIcon: const Icon(Icons.search),
+            textInputAction: TextInputAction.search,
+            autoCorrect: false,
+            marginBottom: 0,
             onChanged: context.read<ChartOfAccountsViewModel>().setQuery,
           ),
           Align(
@@ -211,14 +215,15 @@ class _ChartOfAccountsPageState extends BaseStatefulState<ChartOfAccountsPage> {
           }
           return SliverList.list(
             children: [
-              for (final MapEntry(key: type, value: accounts) in groups.entries)
-                ResponsiveCenter(child: _group(type, accounts, canEdit)),
+              for (final MapEntry(key: subtype, value: accounts) in groups.entries)
+                ResponsiveCenter(child: _group(subtype, accounts, canEdit)),
             ],
           );
         },
       );
 
-  Widget _group(AccountType type, List<AccountModel> accounts, bool canEdit) {
+  /// Plain-language heading with the formal statement name under it.
+  Widget _group(AccountSubtype subtype, List<AccountModel> accounts, bool canEdit) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: EdgeInsets.fromLTRB(AppSizer.sp16, AppSizer.sp8, AppSizer.sp16, AppSizer.sp8),
@@ -229,7 +234,18 @@ class _ChartOfAccountsPageState extends BaseStatefulState<ChartOfAccountsPage> {
             padding: EdgeInsets.only(bottom: AppSizer.sp8, left: AppSizer.sp4),
             child: Row(
               children: [
-                Expanded(child: Text(type.label(context), style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700))),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(subtype.section(context), style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(
+                        '${subtype.type.label(context)} · ${subtype.label(context)}',
+                        style: textTheme.labelSmall?.copyWith(color: CustomColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
                 Text(
                   context.l10n.accountCount(accounts.length),
                   style: textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary),

@@ -32,6 +32,32 @@ enum EntryStatus {
 }
 
 /// `JE-0007`. Drafts have no number yet.
+/// Who or what wrote an entry (`entry_source` in Postgres).
+enum EntrySource {
+  manual,
+  opening,
+  owner,
+  sale,
+  saleCogs,
+  expense,
+  stockPurchase,
+  stockAdjustment;
+
+  static EntrySource fromJson(Object? value) => switch (value) {
+        'opening' => opening,
+        'owner' => owner,
+        'sale' => sale,
+        'sale_cogs' => saleCogs,
+        'expense' => expense,
+        'stock_purchase' => stockPurchase,
+        'stock_adjustment' => stockAdjustment,
+        _ => manual,
+      };
+
+  /// Written by the app from an everyday screen, not typed as a journal entry.
+  bool get isAutomatic => this != manual;
+}
+
 String formatEntryNo(int no) => 'JE-${no.toString().padLeft(4, '0')}';
 
 /// A row of `journal_lines`, with its account's code and name embedded.
@@ -90,6 +116,7 @@ class JournalEntryModel {
     this.reversedByNo,
     this.reversalOfNo,
     this.lines = const [],
+    this.source = EntrySource.manual,
   });
 
   final String id;
@@ -111,6 +138,8 @@ class JournalEntryModel {
   /// Ordered by line number.
   final List<JournalLineModel> lines;
 
+  final EntrySource source;
+
   bool get isDraft => status == EntryStatus.draft;
   bool get isReversed => reversedByNo != null;
 
@@ -131,6 +160,7 @@ class JournalEntryModel {
         reversedByNo: reversedByNo ?? this.reversedByNo,
         reversalOfNo: reversalOfNo,
         lines: lines,
+        source: source,
       );
 
   int get totalDebit => lines.fold(0, (sum, l) => sum + l.debit);
@@ -165,6 +195,7 @@ class JournalEntryModel {
       reversedByNo: intOrNull(json['reversed_by_no']),
       reversalOfNo: intOrNull(json['reversal_of_no']),
       lines: lines,
+      source: EntrySource.fromJson(json['source_type']),
     );
   }
 }

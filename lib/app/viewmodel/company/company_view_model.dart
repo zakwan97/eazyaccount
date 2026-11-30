@@ -40,6 +40,19 @@ class CompanyViewModel extends BaseViewModel {
     }
   }
 
+  /// Joins someone's shop with their invite code, then loads it.
+  Future<void> join(String code) async {
+    if (_state.isSaving) return;
+    _updateState(_state.copyWith(isSaving: true));
+    final res = await _repository.acceptInvite(code);
+    _state = _state.copyWith(isSaving: false);
+    if (res.isComplete) {
+      await load();
+    } else {
+      notify(res);
+    }
+  }
+
   Future<void> create({
     required String name,
     String? registrationNo,

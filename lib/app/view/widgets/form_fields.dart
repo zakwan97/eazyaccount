@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import '../../../l10n/l10n.dart';
 import '../../utils/app_sizer.dart';
 import '../../utils/constant.dart';
+import 'field_label.dart';
 
-/// Input decoration used by every form. The theme's default has no
-/// horizontal padding, which makes outlined text touch the border.
+/// Input decoration for non-text inputs (dropdowns, pickers). The theme's
+/// default has no horizontal padding, which makes outlined text touch the
+/// border. Text input uses `CustomTextFormField`; next to it, leave [label]
+/// out and wrap the input in [LabeledField] so the labels line up.
 InputDecoration appInputDecoration({
-  required String label,
+  String? label,
   String? hint,
   Widget? prefixIcon,
   Widget? suffixIcon,
@@ -18,8 +21,55 @@ InputDecoration appInputDecoration({
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
       filled: true,
-      contentPadding: EdgeInsets.symmetric(horizontal: AppSizer.sp12, vertical: AppSizer.sp14),
+      fillColor: Colors.white,
+      contentPadding: EdgeInsets.symmetric(
+          horizontal: AppSizer.sp12, vertical: AppSizer.sp14),
     );
+
+/// Label style for [ChoiceChip]/[FilterChip]: bold when [selected].
+TextStyle? chipLabelStyle(BuildContext context, {required bool selected}) =>
+    Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: CustomColors.textDefault,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+        );
+
+TextStyle? chipLabelStyle2(BuildContext context, {required bool selected}) =>
+    Theme.of(context).textTheme.labelLarge?.copyWith(
+          color: CustomColors.textDefault,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+        );
+
+/// A [FieldLabel] above [child], matching `CustomTextFormField`'s layout.
+class LabeledField extends StatelessWidget {
+  const LabeledField(
+    this.title, {
+    required this.child,
+    this.isRequired = false,
+    this.showOptional = false,
+    this.marginBottom,
+    super.key,
+  });
+
+  final String title;
+  final Widget child;
+  final bool isRequired;
+  final bool showOptional;
+
+  /// Defaults to `CustomTextFormField`'s 16.
+  final double? marginBottom;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FieldLabel(title, isRequired: isRequired, showOptional: showOptional),
+          SizedBox(height: AppSizer.sp8),
+          child,
+          SizedBox(height: marginBottom ?? 16),
+        ],
+      );
+}
 
 /// Form validators returning localized messages.
 class Validators {
@@ -32,8 +82,8 @@ class Validators {
 
   static const int minPasswordLength = 8;
 
-  static FormFieldValidator<String> required(BuildContext context) =>
-      (v) => (v == null || v.trim().isEmpty) ? context.l10n.validationRequired : null;
+  static FormFieldValidator<String> required(BuildContext context) => (v) =>
+      (v == null || v.trim().isEmpty) ? context.l10n.validationRequired : null;
 
   static FormFieldValidator<String> email(BuildContext context) => (v) {
         final value = v?.trim() ?? '';
@@ -44,13 +94,17 @@ class Validators {
   static FormFieldValidator<String> password(BuildContext context) => (v) {
         final value = v ?? '';
         if (value.isEmpty) return context.l10n.validationRequired;
-        return value.length < minPasswordLength ? context.l10n.validationPasswordLength : null;
+        return value.length < minPasswordLength
+            ? context.l10n.validationPasswordLength
+            : null;
       };
 
   static FormFieldValidator<String> code(BuildContext context) => (v) {
         final value = v?.trim() ?? '';
         if (value.isEmpty) return context.l10n.validationRequired;
-        return accountCode.hasMatch(value) ? null : context.l10n.validationAccountCode;
+        return accountCode.hasMatch(value)
+            ? null
+            : context.l10n.validationAccountCode;
       };
 }
 
@@ -76,8 +130,10 @@ class PrimaryButton extends StatelessWidget {
             foregroundColor: CustomColors.baseSurface,
             disabledBackgroundColor: CustomColors.actionPrimaryDisabled,
             elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizer.sp8)),
-            textStyle: TextStyle(fontSize: AppSizer.sp16, fontWeight: FontWeight.w700),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppSizer.sp8)),
+            textStyle:
+                TextStyle(fontSize: AppSizer.sp16, fontWeight: FontWeight.w700),
           ),
           onPressed: isBusy ? null : onPressed,
           child: isBusy
@@ -124,7 +180,8 @@ class AuthCard extends StatelessWidget {
                   SizedBox(height: AppSizer.sp4),
                   Text(
                     subtitle,
-                    style: textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary),
+                    style: textTheme.labelMedium
+                        ?.copyWith(color: CustomColors.textSecondary),
                   ),
                   SizedBox(height: AppSizer.sp24),
                   child,

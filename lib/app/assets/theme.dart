@@ -68,6 +68,14 @@ class AppTheme {
       errorBorder: getErrorInputBorder(),
       errorMaxLines: 10,
     ),
+    // M2 popup items default to titleMedium, which is oversized here.
+    popupMenuTheme: PopupMenuThemeData(
+      textStyle: TextStyle(
+        fontSize: AppSizer.sp16,
+        fontWeight: FontWeight.w400,
+        color: CustomColors.baseText,
+      ),
+    ),
     textButtonTheme: TextButtonThemeData(
       style: ButtonStyle(
         textStyle: WidgetStateProperty.all<TextStyle>(

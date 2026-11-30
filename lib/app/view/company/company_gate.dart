@@ -2,17 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../model/company/company_model.dart';
 import '../../model/network/error_model.dart';
+import '../../viewmodel/auth/auth_view_model.dart';
 import '../../model/network/my_response.dart';
 import '../../utils/app_sizer.dart';
 import '../../utils/constant.dart';
 import '../../viewmodel/company/company_view_model.dart';
 import '../base_stateful_page.dart';
 import '../home/home_shell.dart';
+import '../shop/onboarding_page.dart';
 import 'company_setup_page.dart';
 
-/// After sign-in: loads the user's company, then shows the app, or the
-/// setup page when the user has no company yet.
+/// After sign-in: loads the user's company, then shows the setup page (no
+/// company yet), the shop setup questions (not onboarded yet) or the app.
 class CompanyGate extends StatefulWidget {
   const CompanyGate({super.key});
 
@@ -34,10 +37,19 @@ class _CompanyGateState extends State<CompanyGate> {
 
   @override
   Widget build(BuildContext context) {
-    final (hasCompany, hasLoaded) = context.select<CompanyViewModel, (bool, bool)>(
-      (vm) => (vm.state.company != null, vm.state.hasLoaded),
+    final (hasCompany, isOnboarded, isOwner, hasLoaded) = context.select<CompanyViewModel, (bool, bool, bool, bool)>(
+      (vm) => (
+        vm.state.company != null,
+        vm.state.company?.isOnboarded ?? false,
+        vm.state.role == MemberRole.owner,
+        vm.state.hasLoaded,
+      ),
     );
-    if (hasCompany) return const HomeShell();
+    if (hasCompany) {
+      if (isOnboarded) return const HomeShell();
+      // Only the owner answers the setup questions; staff wait for them.
+      return isOwner ? const OnboardingPage() : const _WaitingForOwnerPage();
+    }
     if (hasLoaded) return const CompanySetupPage();
     return const _CompanyLoadPage();
   }
@@ -86,6 +98,33 @@ class _CompanyLoadPageState extends BaseStatefulState<_CompanyLoadPage> {
               child: Text(l10n.actionRetry),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A staff member joined before the owner finished the setup questions.
+class _WaitingForOwnerPage extends StatelessWidget {
+  const _WaitingForOwnerPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(AppSizer.sp24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.hourglass_top, size: AppSizer.sp48, color: CustomColors.iconDefault),
+            SizedBox(height: AppSizer.sp12),
+            Text(l10n.waitingOwnerTitle, style: Theme.of(context).textTheme.titleSmall),
+            SizedBox(height: AppSizer.sp8),
+            Text(l10n.waitingOwnerMessage, textAlign: TextAlign.center),
+            SizedBox(height: AppSizer.sp16),
+            OutlinedButton(onPressed: () => context.read<CompanyViewModel>().load(), child: Text(l10n.actionRetry)),
+            TextButton(onPressed: () => context.read<AuthViewModel>().logout(), child: Text(l10n.actionLogout)),
+          ]),
         ),
       ),
     );

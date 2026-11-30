@@ -12,6 +12,7 @@ import 'package:upsi_accounting/app/viewmodel/accounts/chart_of_accounts_view_mo
 import 'package:upsi_accounting/app/viewmodel/auth/auth_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/company/company_view_model.dart';
 
+import '../helpers/finders.dart';
 import '../viewmodel/auth_and_company_view_model_test.dart' show FakeAuthRepository, FakeCompanyRepository;
 import '../viewmodel/chart_of_accounts_view_model_test.dart' show FakeAccountRepository;
 
@@ -53,9 +54,11 @@ void main() {
     await _pump(tester, home: const ChartOfAccountsPage());
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Assets'), findsOneWidget);
-    expect(find.text('Liabilities'), findsOneWidget);
-    expect(find.text('Expenses'), findsNothing); // only account is inactive
+    // Plain-language group headings, formal name underneath.
+    expect(find.text('Cash, stock and money owed to you'), findsOneWidget);
+    expect(find.text('Assets · Current assets'), findsOneWidget);
+    expect(find.text('Bills and debts due within a year'), findsOneWidget);
+    expect(find.text('Running costs'), findsNothing); // only account is inactive
     expect(find.byType(AccountTile), findsNWidgets(2));
     expect(find.text('Add account'), findsOneWidget);
     expect(find.byIcon(Icons.more_vert), findsNWidgets(2));
@@ -86,8 +89,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('New account'), findsOneWidget);
 
-    await tester.enterText(find.widgetWithText(TextFormField, 'Code'), '1010');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Account name'), 'Cash at Bank');
+    await tester.enterText(textFieldTitled('Code'), '1010');
+    await tester.enterText(textFieldTitled('Account name'), 'Cash at Bank');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 

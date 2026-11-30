@@ -10,9 +10,10 @@ class TrialBalanceViewModel extends BaseViewModel {
   TrialBalanceViewModel({
     required this.companyId,
     DateTime? asOf,
+    TrialBalanceMode mode = TrialBalanceMode.adjusted,
     ReportRepository? repository,
   }) : _repository = repository ?? ReportRepository() {
-    _state = TrialBalanceState(asOf: Dates.dateOnly(asOf ?? DateTime.now()));
+    _state = TrialBalanceState(asOf: Dates.dateOnly(asOf ?? DateTime.now()), mode: mode);
   }
 
   final String companyId;
@@ -31,10 +32,9 @@ class TrialBalanceViewModel extends BaseViewModel {
     await load();
   }
 
-  /// Unadjusted = before adjusting entries.
-  Future<void> setAdjusted(bool adjusted) async {
-    if (adjusted == _state.adjusted) return;
-    _updateState(_state.copyWith(adjusted: adjusted));
+  Future<void> setMode(TrialBalanceMode mode) async {
+    if (mode == _state.mode) return;
+    _updateState(_state.copyWith(mode: mode));
     await load();
   }
 
@@ -42,10 +42,15 @@ class TrialBalanceViewModel extends BaseViewModel {
 
   Future<void> load() async {
     _updateState(_state.copyWith(isLoading: true));
-    final (asOf, adjusted) = (_state.asOf, _state.adjusted);
+    final (asOf, mode) = (_state.asOf, _state.mode);
 
-    final res = await _repository.getTrialBalance(companyId: companyId, asOf: asOf, includeAdjusting: adjusted);
-    if (asOf != _state.asOf || adjusted != _state.adjusted) return; // superseded
+    final res = await _repository.getTrialBalance(
+      companyId: companyId,
+      asOf: asOf,
+      includeAdjusting: mode.includeAdjusting,
+      includeClosing: mode.includeClosing,
+    );
+    if (asOf != _state.asOf || mode != _state.mode) return; // superseded
 
     if (res.isComplete) {
       _updateState(_state.copyWith(isLoading: false, model: res.data));

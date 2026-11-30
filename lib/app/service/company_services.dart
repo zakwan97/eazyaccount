@@ -18,6 +18,10 @@ class CompanyServices extends BaseServices {
             .maybeSingle();
       });
 
+  /// Joins a shop with an invite code. Returns the company id.
+  Future<MyResponse<dynamic, dynamic>> acceptInvite({required String code}) =>
+      callAPI((client) => client.rpc('accept_invite', params: {'p_code': code}));
+
   /// Creates the company, makes the caller its owner and seeds the default
   /// chart of accounts. Returns the new company id.
   Future<MyResponse<dynamic, dynamic>> createCompany({

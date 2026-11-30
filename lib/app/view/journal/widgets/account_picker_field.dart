@@ -5,6 +5,7 @@ import '../../../model/account/account_model.dart';
 import '../../../utils/app_sizer.dart';
 import '../../../utils/constant.dart';
 import '../../accounts/widgets/account_labels.dart';
+import '../../widgets/custom_text_form_field.dart';
 import '../../widgets/form_fields.dart';
 
 /// Looks like a text field; opens a searchable list of accounts.
@@ -43,23 +44,30 @@ class AccountPickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final selected = this.selected;
-    return InkWell(
-      onTap: enabled ? () => _open(context) : null,
-      borderRadius: BorderRadius.circular(AppSizer.sp8),
-      child: InputDecorator(
-        decoration: appInputDecoration(
-          label: l10n.accountLabel,
-          suffixIcon: const Icon(Icons.arrow_drop_down),
+    return LabeledField(
+      l10n.accountLabel,
+      isRequired: true,
+      marginBottom: 0,
+      child: InkWell(
+        onTap: enabled
+            ? () {
+                FocusScope.of(context).unfocus();
+                _open(context);
+              }
+            : null,
+        borderRadius: BorderRadius.circular(AppSizer.sp8),
+        child: InputDecorator(
+          decoration: appInputDecoration(suffixIcon: const Icon(Icons.arrow_drop_down)),
+          isEmpty: selected == null,
+          child: selected == null
+              ? null
+              : Text(
+                  '${selected.code}  ${selected.name}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
         ),
-        isEmpty: selected == null,
-        child: selected == null
-            ? null
-            : Text(
-                '${selected.code}  ${selected.name}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
       ),
     );
   }
@@ -92,12 +100,14 @@ class _AccountPickerSheetState extends State<_AccountPickerSheet> {
         children: [
           Padding(
             padding: EdgeInsets.all(AppSizer.sp16),
-            child: TextField(
+            child: CustomTextFormField(
+              '',
               autofocus: true,
-              decoration: appInputDecoration(
-                label: l10n.searchAccountsHint,
-                prefixIcon: const Icon(Icons.search),
-              ),
+              hintText: l10n.searchAccountsHint,
+              prefixIcon: const Icon(Icons.search),
+              textInputAction: TextInputAction.search,
+              autoCorrect: false,
+              marginBottom: 0,
               onChanged: (v) => setState(() => _query = v),
             ),
           ),

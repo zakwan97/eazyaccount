@@ -4,14 +4,19 @@ import 'package:provider/provider.dart';
 import 'package:upsi_accounting/app/model/journal/journal_entry_model.dart';
 import 'package:upsi_accounting/app/model/network/my_response.dart';
 import 'package:upsi_accounting/app/model/report/report_models.dart';
+import 'dart:typed_data';
+
+import 'package:upsi_accounting/app/model/company/company_model.dart';
 import 'package:upsi_accounting/app/view/app.dart';
+import 'package:upsi_accounting/app/view/reports/widgets/export_pdf_button.dart';
+import 'package:upsi_accounting/app/viewmodel/company/company_view_model.dart';
 import 'package:upsi_accounting/app/view/reports/ledger_page.dart';
 import 'package:upsi_accounting/app/view/reports/trial_balance_page.dart';
 import 'package:upsi_accounting/app/viewmodel/auth/auth_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/report/ledger_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/report/trial_balance_view_model.dart';
 
-import '../viewmodel/auth_and_company_view_model_test.dart' show FakeAuthRepository;
+import '../viewmodel/auth_and_company_view_model_test.dart' show FakeAuthRepository, FakeCompanyRepository;
 import '../viewmodel/chart_of_accounts_view_model_test.dart' show FakeAccountRepository;
 import '../viewmodel/report_view_models_test.dart' show FakeReportRepository;
 
@@ -20,8 +25,19 @@ Future<void> _pump(WidgetTester tester, Size size, Widget page) async {
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  final company = CompanyViewModel(
+    repository: FakeCompanyRepository()
+      ..membership = MyResponse.complete(const MembershipModel(
+        company: CompanyModel(id: 'c1', name: 'Kedai Ali'),
+        role: MemberRole.owner,
+      )),
+  );
+  await company.load();
   await tester.pumpWidget(MultiProvider(
-    providers: [ChangeNotifierProvider(create: (_) => AuthViewModel(repository: FakeAuthRepository()))],
+    providers: [
+      ChangeNotifierProvider.value(value: company),
+      ChangeNotifierProvider(create: (_) => AuthViewModel(repository: FakeAuthRepository())),
+    ],
     child: App(home: page),
   ));
   await tester.pumpAndSettle();
@@ -119,5 +135,39 @@ void main() {
       ),
     );
     expect(find.text('Choose an account to see its ledger.'), findsOneWidget);
+  });
+
+  testWidgets('export PDF hands the trial balance to the share sheet', (tester) async {
+    final shared = <(int, String)>[];
+    final original = ExportPdfButton.share;
+    ExportPdfButton.share = (Uint8List bytes, String name) async => shared.add((bytes.length, name));
+    addTearDown(() => ExportPdfButton.share = original);
+
+    await _pump(
+      tester,
+      const Size(390, 844),
+      ChangeNotifierProvider(
+        create: (_) => TrialBalanceViewModel(
+          companyId: 'c1',
+          asOf: DateTime(2026, 12, 31),
+          repository: FakeReportRepository(),
+        ),
+        child: const TrialBalancePage(),
+      ),
+    );
+
+    // Real PDF work (font loading, layout) runs outside the fake clock.
+    await tester.runAsync(() async {
+      await tester.tap(find.byTooltip('Export PDF'));
+      for (var i = 0; i < 50 && shared.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    });
+    await tester.pumpAndSettle();
+
+    expect(shared, hasLength(1));
+    expect(shared.single.$2, 'Trial Balance 2026-12-31.pdf');
+    expect(shared.single.$1, greaterThan(1000));
+    expect(tester.takeException(), isNull);
   });
 }

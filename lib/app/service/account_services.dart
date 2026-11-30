@@ -30,6 +30,12 @@ class AccountServices extends BaseServices {
   }) =>
       callAPI((client) => client.from(_table).update(values).eq('id', id).select().single());
 
+  /// The global account template library, in statement order.
+  Future<MyResponse<dynamic, dynamic>> getTemplates() => callAPI((client) => client
+      .from('account_templates')
+      .select('name, type, subtype, normal_balance, is_cash, cash_flow_activity')
+      .order('id', ascending: true));
+
   /// Returns the deleted rows: an empty list means RLS hid the row.
   Future<MyResponse<dynamic, dynamic>> deleteAccount({required String id}) =>
       callAPI((client) => client.from(_table).delete().eq('id', id).select('id'));

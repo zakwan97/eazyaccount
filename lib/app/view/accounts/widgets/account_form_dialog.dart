@@ -7,8 +7,10 @@ import '../../../model/network/error_model.dart';
 import '../../../utils/app_sizer.dart';
 import '../../../utils/constant.dart';
 import '../../../viewmodel/accounts/chart_of_accounts_view_model.dart';
+import '../../widgets/custom_text_form_field.dart';
 import '../../widgets/form_fields.dart';
 import 'account_labels.dart';
+import 'account_template_picker.dart';
 
 /// Create or edit an account. Saves through [ChartOfAccountsViewModel] and
 /// stays open on failure so the input isn't lost. Pops `true` when saved.
@@ -18,7 +20,8 @@ class AccountFormDialog extends StatefulWidget {
   /// Null to create a new account.
   final AccountModel? account;
 
-  static Future<bool?> show(BuildContext context, {AccountModel? account}) => showDialog<bool>(
+  static Future<bool?> show(BuildContext context, {AccountModel? account}) =>
+      showDialog<bool>(
         context: context,
         barrierDismissible: false,
         builder: (_) => AccountFormDialog(account: account),
@@ -33,12 +36,22 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
   late final TextEditingController _code;
   late final TextEditingController _name;
   late final TextEditingController _description;
-  late AccountType _type;
+  final _codeFocus = FocusNode();
+  final _nameFocus = FocusNode();
+  final _descriptionFocus = FocusNode();
+  late AccountSubtype _subtype;
   late bool _isContra;
   late bool _isActive;
+  late bool _isCash;
+  CashFlowActivity? _cashFlowActivity;
+
+  /// The last code this form filled in itself; replaced when the group
+  /// changes, unlike a code the user typed.
+  String? _suggestedCode;
   String? _error;
 
   bool get _isEdit => widget.account != null;
+  bool get _isSystem => widget.account?.isSystem ?? false;
 
   @override
   void initState() {
@@ -47,31 +60,83 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
     _code = TextEditingController(text: a?.code ?? '');
     _name = TextEditingController(text: a?.name ?? '');
     _description = TextEditingController(text: a?.description ?? '');
-    _type = a?.type ?? AccountType.asset;
+    _subtype = a?.subtype ?? AccountSubtype.operatingExpense;
     _isContra = a?.isContra ?? false;
     _isActive = a?.isActive ?? true;
+    _isCash = a?.isCash ?? false;
+    _cashFlowActivity = a?.cashFlowActivity;
+    if (a == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _suggestCode();
+      });
+    }
   }
+
+  /// Fills the code for a new account unless the user typed one.
+  void _suggestCode() {
+    if (_isEdit) return;
+    final current = _code.text.trim();
+    if (current.isNotEmpty && current != _suggestedCode) return;
+    final code = context.read<ChartOfAccountsViewModel>().state.suggestCode(_subtype);
+    if (code == null) return;
+    _suggestedCode = code;
+    _code.text = code;
+  }
+
+  void _setSubtype(AccountSubtype subtype) {
+    setState(() {
+      _subtype = subtype;
+      if (subtype != AccountSubtype.currentAsset) _isCash = false;
+      _cashFlowActivity = null;
+    });
+    _suggestCode();
+  }
+
+  Future<void> _pickTemplate() async {
+    final t = await AccountTemplatePicker.show(context);
+    if (t == null || !mounted) return;
+    setState(() {
+      _name.text = t.name;
+      _subtype = t.subtype;
+      _isContra = t.isContra;
+      _isCash = t.isCash;
+      _cashFlowActivity = t.cashFlowActivity;
+    });
+    _suggestCode();
+  }
+
+  /// Sole-proprietor groups, plus the account's own group if it uses another.
+  List<AccountSubtype> get _subtypeOptions => [
+        for (final s in AccountSubtype.values)
+          if ((!s.isCompanyOnly && s != AccountSubtype.incomeSummary) || s == _subtype) s,
+      ];
 
   @override
   void dispose() {
     _code.dispose();
     _name.dispose();
     _description.dispose();
+    _codeFocus.dispose();
+    _nameFocus.dispose();
+    _descriptionFocus.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+    FocusScope.of(context).unfocus();
     setState(() => _error = null);
     final vm = context.read<ChartOfAccountsViewModel>();
     final res = await vm.save(
       AccountDraft(
         code: _code.text,
         name: _name.text,
-        type: _type,
+        subtype: _subtype,
         isContra: _isContra,
         description: _description.text,
         isActive: _isActive,
+        isCash: _isCash,
+        cashFlowActivity: _cashFlowActivity,
       ),
       existing: widget.account,
     );
@@ -88,14 +153,25 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isSaving = context.select<ChartOfAccountsViewModel, bool>((vm) => vm.state.isSaving);
-    final normalSide = _isContra ? _type.normalBalance.opposite : _type.normalBalance;
+    final isSaving = context
+        .select<ChartOfAccountsViewModel, bool>((vm) => vm.state.isSaving);
+    final type = _subtype.type;
+    final normalSide = _isContra ? type.normalBalance.opposite : type.normalBalance;
+    final locked = isSaving || _isSystem;
+    final secondary = Theme.of(context).textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary);
     final gap = SizedBox(height: AppSizer.sp16);
     final error = _error;
 
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizer.sp16)),
-      title: Text(_isEdit ? l10n.editAccountTitle : l10n.addAccountTitle),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSizer.sp16)),
+      title: Text(
+        _isEdit ? l10n.editAccountTitle : l10n.addAccountTitle,
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: CustomColors.textDefault,
+              fontWeight: FontWeight.w700,
+            ),
+      ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 320, maxWidth: 480),
         child: SingleChildScrollView(
@@ -113,58 +189,115 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
                       borderRadius: BorderRadius.circular(AppSizer.sp8),
                       border: Border.all(color: CustomColors.lightRedBorder),
                     ),
-                    child: Text(error, style: const TextStyle(color: CustomColors.textCritcal)),
+                    child: Text(error,
+                        style:
+                            const TextStyle(color: CustomColors.textCritcal)),
                   ),
                   gap,
                 ],
-                DropdownButtonFormField<AccountType>(
-                  initialValue: _type,
-                  decoration: appInputDecoration(label: l10n.accountTypeLabel),
-                  items: [
-                    for (final t in AccountType.values)
-                      DropdownMenuItem(value: t, child: Text(t.label(context))),
-                  ],
-                  onChanged: isSaving ? null : (t) => setState(() => _type = t ?? _type),
+                if (_isSystem) ...[
+                  Container(
+                    padding: EdgeInsets.all(AppSizer.sp12),
+                    decoration: BoxDecoration(
+                      color: CustomColors.surfaceWarningSubdued,
+                      borderRadius: BorderRadius.circular(AppSizer.sp8),
+                    ),
+                    child: Text(l10n.systemAccountNotice, style: Theme.of(context).textTheme.labelMedium),
+                  ),
+                  gap,
+                ],
+                if (!_isEdit) ...[
+                  OutlinedButton.icon(
+                    onPressed: isSaving ? null : _pickTemplate,
+                    icon: const Icon(Icons.list_alt),
+                    label: Text(l10n.actionPickFromList),
+                  ),
+                  gap,
+                ],
+                LabeledField(
+                  l10n.accountGroupLabel,
+                  isRequired: true,
+                  child: DropdownButtonFormField<AccountSubtype>(
+                    key: ValueKey(_subtype),
+                    initialValue: _subtype,
+                    isExpanded: true,
+                    decoration: appInputDecoration(),
+                    style: Theme.of(context).textTheme.labelLarge,
+                    items: [
+                      for (final s in _subtypeOptions)
+                        DropdownMenuItem(
+                          value: s,
+                          child: Text('${s.type.label(context)} · ${s.label(context)}', overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                    onChanged: locked ? null : (s) => s == null ? null : _setSubtype(s),
+                  ),
                 ),
-                gap,
-                TextFormField(
+                Padding(
+                  padding: EdgeInsets.only(top: AppSizer.sp4, bottom: AppSizer.sp12, left: AppSizer.sp4),
+                  child: Text(_subtype.section(context), style: secondary),
+                ),
+                CustomTextFormField(
+                  l10n.accountCodeLabel,
+                  isRequired: true,
                   controller: _code,
-                  decoration: appInputDecoration(label: l10n.accountCodeLabel),
+                  focusNode: _codeFocus,
+                  nextFocusNode: _nameFocus,
+                  autoCorrect: false,
                   textInputAction: TextInputAction.next,
                   maxLength: 20,
                   validator: Validators.code(context),
+                  marginBottom: AppSizer.sp8,
                 ),
-                SizedBox(height: AppSizer.sp8),
-                TextFormField(
+                CustomTextFormField(
+                  l10n.accountNameLabel,
+                  isRequired: true,
                   controller: _name,
-                  decoration: appInputDecoration(label: l10n.accountNameLabel),
+                  focusNode: _nameFocus,
+                  nextFocusNode: _descriptionFocus,
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
                   maxLength: 200,
                   validator: Validators.required(context),
+                  marginBottom: AppSizer.sp8,
                 ),
-                SizedBox(height: AppSizer.sp8),
-                TextFormField(
+                CustomTextFormField(
+                  l10n.descriptionLabel,
+                  showOptional: true,
                   controller: _description,
-                  decoration: appInputDecoration(label: l10n.descriptionLabel),
+                  focusNode: _descriptionFocus,
+                  textCapitalization: TextCapitalization.sentences,
                   maxLines: 2,
                   maxLength: 500,
+                  marginBottom: 0,
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _isContra,
                   activeThumbColor: CustomColors.actionPrimaryDefault,
                   title: Text(l10n.contraAccountLabel),
-                  subtitle: Text(l10n.normalBalanceHint(normalSide.label(context))),
-                  onChanged: isSaving ? null : (v) => setState(() => _isContra = v),
+                  subtitle:
+                      Text(l10n.normalBalanceHint(normalSide.label(context))),
+                  onChanged:
+                      locked ? null : (v) => setState(() => _isContra = v),
                 ),
-                if (_isEdit)
+                if (_subtype == AccountSubtype.currentAsset)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _isCash,
+                    activeThumbColor: CustomColors.actionPrimaryDefault,
+                    title: Text(l10n.isCashLabel),
+                    subtitle: Text(l10n.isCashHint),
+                    onChanged: locked ? null : (v) => setState(() => _isCash = v),
+                  ),
+                if (_isEdit && !_isSystem)
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     value: _isActive,
                     activeThumbColor: CustomColors.actionPrimaryDefault,
                     title: Text(l10n.activeLabel),
-                    onChanged: isSaving ? null : (v) => setState(() => _isActive = v),
+                    onChanged:
+                        isSaving ? null : (v) => setState(() => _isActive = v),
                   ),
               ],
             ),
@@ -179,7 +312,9 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
         TextButton(
           onPressed: isSaving ? null : _save,
           child: isSaving
-              ? SizedBox.square(dimension: AppSizer.sp18, child: const CircularProgressIndicator(strokeWidth: 2))
+              ? SizedBox.square(
+                  dimension: AppSizer.sp18,
+                  child: const CircularProgressIndicator(strokeWidth: 2))
               : Text(l10n.actionSave),
         ),
       ],

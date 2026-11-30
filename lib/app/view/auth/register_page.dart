@@ -8,6 +8,7 @@ import '../../utils/app_sizer.dart';
 import '../../viewmodel/auth/auth_view_model.dart';
 import '../base_stateful_page.dart';
 import '../widgets/app_dialog.dart';
+import '../widgets/custom_text_form_field.dart';
 import '../widgets/form_fields.dart';
 
 class RegisterPage extends BaseStatefulPage {
@@ -23,6 +24,10 @@ class _RegisterPageState extends BaseStatefulState<RegisterPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+  final _nameFocus = FocusNode();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
+  final _confirmFocus = FocusNode();
   bool _obscure = true;
 
   @override
@@ -31,6 +36,10 @@ class _RegisterPageState extends BaseStatefulState<RegisterPage> {
     _email.dispose();
     _password.dispose();
     _confirm.dispose();
+    _nameFocus.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
+    _confirmFocus.dispose();
     super.dispose();
   }
 
@@ -88,8 +97,6 @@ class _RegisterPageState extends BaseStatefulState<RegisterPage> {
 
     final isBusy = context.select<AuthViewModel, bool>((vm) => vm.isSubmitting);
     final l10n = context.l10n;
-    final gap = SizedBox(height: AppSizer.sp16);
-
     return AuthCard(
       title: l10n.registerTitle,
       subtitle: l10n.registerSubtitle,
@@ -99,48 +106,57 @@ class _RegisterPageState extends BaseStatefulState<RegisterPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
+              CustomTextFormField(
+                l10n.fullNameLabel,
+                isRequired: true,
                 controller: _name,
-                decoration: appInputDecoration(label: l10n.fullNameLabel),
+                focusNode: _nameFocus,
+                nextFocusNode: _emailFocus,
                 textCapitalization: TextCapitalization.words,
                 autofillHints: const [AutofillHints.name],
                 textInputAction: TextInputAction.next,
                 validator: Validators.required(context),
               ),
-              gap,
-              TextFormField(
+              CustomTextFormField(
+                l10n.emailLabel,
+                isRequired: true,
                 controller: _email,
-                decoration: appInputDecoration(label: l10n.emailLabel),
+                focusNode: _emailFocus,
+                nextFocusNode: _passwordFocus,
                 keyboardType: TextInputType.emailAddress,
+                autoCorrect: false,
                 autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.next,
                 validator: Validators.email(context),
               ),
-              gap,
-              TextFormField(
+              CustomTextFormField(
+                l10n.passwordLabel,
+                isRequired: true,
                 controller: _password,
-                decoration: appInputDecoration(
-                  label: l10n.passwordLabel,
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                    onPressed: () => setState(() => _obscure = !_obscure),
-                  ),
+                focusNode: _passwordFocus,
+                nextFocusNode: _confirmFocus,
+                suffixIcon: IconButton(
+                  icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  onPressed: () => setState(() => _obscure = !_obscure),
                 ),
                 obscureText: _obscure,
+                autoCorrect: false,
                 autofillHints: const [AutofillHints.newPassword],
                 textInputAction: TextInputAction.next,
                 validator: Validators.password(context),
               ),
-              gap,
-              TextFormField(
+              CustomTextFormField(
+                l10n.confirmPasswordLabel,
+                isRequired: true,
                 controller: _confirm,
-                decoration: appInputDecoration(label: l10n.confirmPasswordLabel),
+                focusNode: _confirmFocus,
                 obscureText: _obscure,
+                autoCorrect: false,
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
                 validator: (v) => v != _password.text ? l10n.validationPasswordMatch : null,
+                marginBottom: AppSizer.sp24,
               ),
-              SizedBox(height: AppSizer.sp24),
               PrimaryButton(label: l10n.actionRegister, isBusy: isBusy, onPressed: _submit),
               SizedBox(height: AppSizer.sp12),
               Wrap(

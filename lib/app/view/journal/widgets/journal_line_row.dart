@@ -7,7 +7,7 @@ import '../../../model/journal/journal_entry_model.dart';
 import '../../../utils/app_sizer.dart';
 import '../../../utils/constant.dart';
 import '../../../utils/money.dart';
-import '../../widgets/form_fields.dart';
+import '../../widgets/custom_text_form_field.dart';
 import 'account_picker_field.dart';
 
 /// One editable journal line: account, debit, credit, remove.
@@ -43,6 +43,8 @@ class JournalLineRow extends StatefulWidget {
 class _JournalLineRowState extends State<JournalLineRow> {
   late final TextEditingController _debit = TextEditingController(text: Money.toInput(widget.line.debit));
   late final TextEditingController _credit = TextEditingController(text: Money.toInput(widget.line.credit));
+  final _debitFocus = FocusNode();
+  final _creditFocus = FocusNode();
 
   @override
   void didUpdateWidget(JournalLineRow oldWidget) {
@@ -61,21 +63,35 @@ class _JournalLineRowState extends State<JournalLineRow> {
   void dispose() {
     _debit.dispose();
     _credit.dispose();
+    _debitFocus.dispose();
+    _creditFocus.dispose();
     super.dispose();
   }
 
-  Widget _amountField(TextEditingController controller, String label, ValueChanged<int> onChanged) =>
-      TextFormField(
+  Widget _amountField(
+    TextEditingController controller,
+    String label,
+    ValueChanged<int> onChanged, {
+    required FocusNode focusNode,
+    FocusNode? nextFocusNode,
+  }) =>
+      CustomTextFormField(
+        label,
         controller: controller,
+        focusNode: focusNode,
+        nextFocusNode: nextFocusNode,
         enabled: widget.enabled,
-        decoration: appInputDecoration(label: label),
         textAlign: TextAlign.right,
-        style: TextStyle(fontFamily: FontFamily.robotoMono.family, fontSize: AppSizer.sp14),
+        contentStyle: TextStyle(fontFamily: FontFamily.robotoMono.family),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-        autovalidateMode: AutovalidateMode.onUserInteraction,
+        textInputAction: nextFocusNode != null ? TextInputAction.next : TextInputAction.done,
+        inputFormatter: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+        autoFormatLeadingDecimal: true,
+        removeLeadingZero: true,
+        autoValidateMode: AutovalidateMode.onUserInteraction,
         validator: (v) =>
             (v != null && v.trim().isNotEmpty && Money.parse(v) == null) ? context.l10n.validationAmount : null,
+        marginBottom: 0,
         onChanged: (v) => onChanged(Money.parse(v) ?? 0),
       );
 
@@ -88,8 +104,14 @@ class _JournalLineRowState extends State<JournalLineRow> {
       enabled: widget.enabled,
       onSelected: (a) => widget.onAccount(a.id),
     );
-    final debit = _amountField(_debit, l10n.balanceDebit, widget.onDebit);
-    final credit = _amountField(_credit, l10n.balanceCredit, widget.onCredit);
+    final debit = _amountField(
+      _debit,
+      l10n.balanceDebit,
+      widget.onDebit,
+      focusNode: _debitFocus,
+      nextFocusNode: _creditFocus,
+    );
+    final credit = _amountField(_credit, l10n.balanceCredit, widget.onCredit, focusNode: _creditFocus);
     final remove = IconButton(
       tooltip: l10n.actionDelete,
       icon: const Icon(Icons.close, color: CustomColors.iconDefault),

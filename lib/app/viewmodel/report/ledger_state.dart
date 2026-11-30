@@ -10,6 +10,7 @@ class LedgerState {
     this.accounts = const [],
     this.ledger,
     this.isLoading = false,
+    this.tAccount = false,
   });
 
   final String? accountId;
@@ -22,6 +23,9 @@ class LedgerState {
   /// Null until an account is chosen and loaded.
   final LedgerModel? ledger;
   final bool isLoading;
+
+  /// Show the T-account (Dr | Cr) instead of the running-balance table.
+  final bool tAccount;
 
   AccountModel? get account {
     for (final a in accounts) {
@@ -37,6 +41,7 @@ class LedgerState {
     List<AccountModel>? accounts,
     Object? ledger = _sentinel,
     bool? isLoading,
+    bool? tAccount,
   }) =>
       LedgerState(
         accountId: identical(accountId, _sentinel) ? this.accountId : accountId as String?,
@@ -45,5 +50,6 @@ class LedgerState {
         accounts: accounts ?? this.accounts,
         ledger: identical(ledger, _sentinel) ? this.ledger : ledger as LedgerModel?,
         isLoading: isLoading ?? this.isLoading,
+        tAccount: tAccount ?? this.tAccount,
       );
 }

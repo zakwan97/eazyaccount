@@ -7,6 +7,7 @@ import 'package:upsi_accounting/app/model/network/my_response.dart';
 import 'package:upsi_accounting/app/view/app.dart';
 import 'package:upsi_accounting/app/view/journal/journal_entry_form_page.dart';
 import 'package:upsi_accounting/app/view/journal/journal_page.dart';
+import 'package:upsi_accounting/app/view/journal/widgets/account_picker_field.dart';
 import 'package:upsi_accounting/app/view/journal/widgets/journal_entry_card.dart';
 import 'package:upsi_accounting/app/view/journal/widgets/journal_line_row.dart';
 import 'package:upsi_accounting/app/viewmodel/auth/auth_view_model.dart';
@@ -14,6 +15,7 @@ import 'package:upsi_accounting/app/viewmodel/company/company_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/journal/journal_entry_form_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/journal/journal_view_model.dart';
 
+import '../helpers/finders.dart';
 import '../viewmodel/auth_and_company_view_model_test.dart' show FakeAuthRepository, FakeCompanyRepository;
 import '../viewmodel/chart_of_accounts_view_model_test.dart' show FakeAccountRepository;
 import '../viewmodel/journal_view_models_test.dart' show FakeJournalRepository, entry;
@@ -77,16 +79,23 @@ Future<FakeJournalRepository> _pumpForm(WidgetTester tester, {required void Func
 }
 
 Future<void> _pickAccount(WidgetTester tester, int row, String name) async {
-  await tester.tap(find.descendant(of: find.byType(JournalLineRow).at(row), matching: find.text('Account')));
+  final picker = find.descendant(
+    of: find.descendant(of: find.byType(JournalLineRow).at(row), matching: find.byType(AccountPickerField)),
+    matching: find.byType(InkWell),
+  );
+  await tester.ensureVisible(picker);
+  await tester.pumpAndSettle();
+  await tester.tap(picker);
   await tester.pumpAndSettle();
   await tester.tap(find.text(name).last);
   await tester.pumpAndSettle();
 }
 
-Future<void> _amount(WidgetTester tester, int row, String side, String value) => tester.enterText(
-      find.descendant(of: find.byType(JournalLineRow).at(row), matching: find.widgetWithText(TextFormField, side)),
-      value,
-    );
+Future<void> _amount(WidgetTester tester, int row, String side, String value) async {
+  final field = find.descendant(of: find.byType(JournalLineRow).at(row), matching: textFieldTitled(side));
+  await tester.ensureVisible(field);
+  await tester.enterText(field, value);
+}
 
 void main() {
   for (final (name, size) in [('phone', const Size(390, 844)), ('tablet', const Size(1180, 820))]) {
@@ -98,7 +107,7 @@ void main() {
       expect(find.byType(JournalLineRow), findsNWidgets(2));
       expect(find.text('Add a description to post.'), findsOneWidget);
 
-      await tester.enterText(find.widgetWithText(TextField, 'Description'), 'Paid creditor');
+      await tester.enterText(textFieldTitled('Description'), 'Paid creditor');
       await _pickAccount(tester, 0, 'Accounts Payable');
       await _amount(tester, 0, 'Debit', '1,500');
       await _pickAccount(tester, 1, 'Cash in Hand');

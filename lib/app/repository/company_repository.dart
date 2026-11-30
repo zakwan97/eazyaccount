@@ -24,6 +24,21 @@ class CompanyRepository {
     return MyResponse.complete(membership);
   }
 
+  /// Completes with the joined company id.
+  Future<MyResponse<String, dynamic>> acceptInvite(String code) async {
+    final res = await _services.acceptInvite(code: code.trim().toUpperCase());
+    if (res.status != ResponseStatus.COMPLETE) {
+      final error = res.error;
+      if (error is PostgrestException) {
+        if (error.message == 'invalid_invite') return MyResponse.error(S.current.errorInvalidInvite);
+        if (error.message == 'already_has_company') return MyResponse.error(S.current.errorAlreadyHasCompany);
+      }
+      return MyResponse.error(error ?? S.current.errorGeneric);
+    }
+    final id = res.data;
+    return id is String ? MyResponse.complete(id) : MyResponse.error(S.current.errorGeneric);
+  }
+
   /// Completes with the new company id.
   Future<MyResponse<String, dynamic>> createCompany({
     required String name,

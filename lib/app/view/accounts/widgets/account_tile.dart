@@ -58,12 +58,31 @@ class AccountTile extends StatelessWidget {
                       color: muted ? CustomColors.textDisabled : CustomColors.textDefault,
                     ),
                   ),
-                  if (account.isContra || muted)
+                  if (account.description case final hint?)
+                    Text(
+                      hint,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.labelSmall?.copyWith(color: CustomColors.textSecondary),
+                    ),
+                  if (account.isContra || muted || account.isSystem || account.isCash)
                     Padding(
                       padding: EdgeInsets.only(top: AppSizer.sp4),
                       child: Wrap(
                         spacing: AppSizer.sp6,
                         children: [
+                          if (account.isCash)
+                            _Tag(
+                              label: l10n.cashTag,
+                              color: CustomColors.textSuccess,
+                              background: CustomColors.surfaceSuccessSubdued,
+                            ),
+                          if (account.isSystem)
+                            _Tag(
+                              label: l10n.systemTag,
+                              color: CustomColors.textPrimary,
+                              background: CustomColors.surfaceHovered,
+                            ),
                           if (account.isContra)
                             _Tag(
                               label: l10n.contraLabel,
@@ -93,14 +112,16 @@ class AccountTile extends StatelessWidget {
                 onSelected: onAction,
                 itemBuilder: (_) => [
                   PopupMenuItem(value: AccountAction.edit, child: Text(l10n.actionEdit)),
-                  PopupMenuItem(
-                    value: AccountAction.toggleActive,
-                    child: Text(account.isActive ? l10n.actionDeactivate : l10n.actionActivate),
-                  ),
-                  PopupMenuItem(
-                    value: AccountAction.delete,
-                    child: Text(l10n.actionDelete, style: const TextStyle(color: CustomColors.textCritcal)),
-                  ),
+                  if (!account.isSystem) ...[
+                    PopupMenuItem(
+                      value: AccountAction.toggleActive,
+                      child: Text(account.isActive ? l10n.actionDeactivate : l10n.actionActivate),
+                    ),
+                    PopupMenuItem(
+                      value: AccountAction.delete,
+                      child: Text(l10n.actionDelete, style: const TextStyle(color: CustomColors.textCritcal)),
+                    ),
+                  ],
                 ],
               )
             else

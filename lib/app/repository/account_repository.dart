@@ -1,3 +1,5 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../l10n/l10n.dart';
 import '../model/account/account_model.dart';
 import '../model/network/error_model.dart';
@@ -24,6 +26,22 @@ class AccountRepository {
           .whereType<Map<String, dynamic>>()
           .map(AccountModel.fromJson)
           .whereType<AccountModel>()
+          .toList(),
+    );
+  }
+
+  Future<MyResponse<List<AccountTemplateModel>, dynamic>> getTemplates() async {
+    final res = await _services.getTemplates();
+    if (res.status != ResponseStatus.COMPLETE) {
+      return MyResponse.error(res.error ?? S.current.errorGeneric);
+    }
+    final data = res.data;
+    if (data is! List) return MyResponse.error(S.current.errorGeneric);
+    return MyResponse.complete(
+      data
+          .whereType<Map<String, dynamic>>()
+          .map(AccountTemplateModel.fromJson)
+          .whereType<AccountTemplateModel>()
           .toList(),
     );
   }
@@ -73,9 +91,14 @@ class AccountRepository {
 
   /// Known constraint violations become localized strings; anything else
   /// keeps the original exception (so 401/403 still reach BaseViewModel).
-  Object _mapError(Object? error) => switch (postgresCodeOf(error)) {
-        pgUniqueViolation => S.current.errorAccountCodeTaken,
-        pgForeignKeyViolation => S.current.errorAccountInUse,
-        _ => error ?? S.current.errorGeneric,
-      };
+  Object _mapError(Object? error) {
+    if (error is PostgrestException && error.message == 'system_account') {
+      return S.current.errorSystemAccount;
+    }
+    return switch (postgresCodeOf(error)) {
+      pgUniqueViolation => S.current.errorAccountCodeTaken,
+      pgForeignKeyViolation => S.current.errorAccountInUse,
+      _ => error ?? S.current.errorGeneric,
+    };
+  }
 }

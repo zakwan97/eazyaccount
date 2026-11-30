@@ -23,6 +23,7 @@ class CompanyState {
   CompanyModel? get company => membership?.company;
   MemberRole get role => membership?.role ?? MemberRole.unknown;
   bool get canEditBooks => role.canEditBooks;
+  bool can(Permission p) => role.can(p);
 
   CompanyState copyWith({
     Object? membership = _sentinel,

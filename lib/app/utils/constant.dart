@@ -183,3 +183,7 @@ class DecimalPlaces {
   static const int min = 2;
   static const int max = 8;
 }
+
+class PaddingConstant {
+  static const textInputHorizontal = 12.0;
+}

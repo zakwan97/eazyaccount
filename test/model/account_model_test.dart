@@ -46,17 +46,21 @@ void main() {
     const drawings = AccountDraft(
       code: ' 3100 ',
       name: ' Drawings ',
-      type: AccountType.equity,
+      subtype: AccountSubtype.drawings,
       isContra: true,
       description: '   ',
+      isCash: true, // ignored: only current assets can be cash
     );
     expect(drawings.toJson(), {
       'code': '3100',
       'name': 'Drawings',
       'type': 'equity',
+      'subtype': 'drawings',
       'normal_balance': 'debit',
       'description': null,
       'is_active': true,
+      'is_cash': false,
+      'cash_flow_activity': null,
     });
   });
 

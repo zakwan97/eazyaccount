@@ -25,10 +25,24 @@ class ChartOfAccountsViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  /// This VM is app-wide; the page calls this on entry.
+  /// This VM is app-wide; the page calls this on entry. The template library
+  /// is global and kept.
   void reset() {
     consumed();
-    _updateState(const ChartOfAccountsState());
+    _updateState(ChartOfAccountsState(templates: _state.templates));
+  }
+
+  /// Loads the account template library once. Failures are silent: the form
+  /// still works by typing an account in.
+  Future<List<AccountTemplateModel>> loadTemplates() async {
+    if (_state.templates.isNotEmpty) return _state.templates;
+    final res = await _repository.getTemplates();
+    final templates = res.data;
+    if (res.isComplete && templates != null) {
+      _updateState(_state.copyWith(templates: templates));
+      return templates;
+    }
+    return const [];
   }
 
   void setQuery(String query) => _updateState(_state.copyWith(query: query));

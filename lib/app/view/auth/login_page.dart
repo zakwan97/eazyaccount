@@ -6,6 +6,7 @@ import '../../model/network/my_response.dart';
 import '../../utils/app_sizer.dart';
 import '../../viewmodel/auth/auth_view_model.dart';
 import '../base_stateful_page.dart';
+import '../widgets/custom_text_form_field.dart';
 import '../widgets/form_fields.dart';
 import 'register_page.dart';
 
@@ -20,12 +21,16 @@ class _LoginPageState extends BaseStatefulState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _emailFocus = FocusNode();
+  final _passwordFocus = FocusNode();
   bool _obscure = true;
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -62,31 +67,35 @@ class _LoginPageState extends BaseStatefulState<LoginPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
+              CustomTextFormField(
+                l10n.emailLabel,
+                isRequired: true,
                 controller: _email,
-                decoration: appInputDecoration(label: l10n.emailLabel),
+                focusNode: _emailFocus,
+                nextFocusNode: _passwordFocus,
                 keyboardType: TextInputType.emailAddress,
+                autoCorrect: false,
                 autofillHints: const [AutofillHints.email],
                 textInputAction: TextInputAction.next,
                 validator: Validators.email(context),
               ),
-              SizedBox(height: AppSizer.sp16),
-              TextFormField(
+              CustomTextFormField(
+                l10n.passwordLabel,
+                isRequired: true,
                 controller: _password,
-                decoration: appInputDecoration(
-                  label: l10n.passwordLabel,
-                  suffixIcon: IconButton(
-                    icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                    onPressed: () => setState(() => _obscure = !_obscure),
-                  ),
+                focusNode: _passwordFocus,
+                suffixIcon: IconButton(
+                  icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  onPressed: () => setState(() => _obscure = !_obscure),
                 ),
                 obscureText: _obscure,
+                autoCorrect: false,
                 autofillHints: const [AutofillHints.password],
                 textInputAction: TextInputAction.done,
                 onFieldSubmitted: (_) => _submit(),
                 validator: Validators.required(context),
+                marginBottom: AppSizer.sp24,
               ),
-              SizedBox(height: AppSizer.sp24),
               PrimaryButton(label: l10n.actionLogin, isBusy: isBusy, onPressed: _submit),
               SizedBox(height: AppSizer.sp12),
               Wrap(

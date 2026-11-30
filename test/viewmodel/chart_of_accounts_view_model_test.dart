@@ -74,22 +74,22 @@ void main() {
     vm = ChartOfAccountsViewModel(companyId: () => 'company-1', repository: repo);
   });
 
-  test('load fetches the company accounts and groups active ones by type', () async {
+  test('load fetches the company accounts and groups active ones by sub-type', () async {
     await vm.load();
 
     expect(repo.lastCompanyId, 'company-1');
     expect(vm.state.hasLoaded, isTrue);
-    expect(vm.state.groups.keys, [AccountType.asset, AccountType.liability]);
+    expect(vm.state.groups.keys, [AccountSubtype.currentAsset, AccountSubtype.currentLiability]);
   });
 
   test('show inactive and search filter the groups', () async {
     await vm.load();
 
     vm.setShowInactive(true);
-    expect(vm.state.groups.keys, contains(AccountType.expense));
+    expect(vm.state.groups.keys, contains(AccountSubtype.operatingExpense));
 
     vm.setQuery('payable');
-    expect(vm.state.groups.keys, [AccountType.liability]);
+    expect(vm.state.groups.keys, [AccountSubtype.currentLiability]);
 
     vm.setQuery('10');
     expect(vm.state.groups.values.expand((a) => a).map((a) => a.code), ['1000', '6100']);
@@ -109,7 +109,7 @@ void main() {
     final res = await vm.save(const AccountDraft(
       code: '1010',
       name: 'Cash at Bank',
-      type: AccountType.asset,
+      subtype: AccountSubtype.currentAsset,
       isContra: false,
     ));
 
@@ -125,7 +125,7 @@ void main() {
     final res = await vm.save(const AccountDraft(
       code: '1000',
       name: 'Duplicate',
-      type: AccountType.asset,
+      subtype: AccountSubtype.currentAsset,
       isContra: false,
     ));
 
@@ -138,7 +138,7 @@ void main() {
     await vm.load();
     repo.saveResult = MyResponse.error(const PostgrestException(message: 'JWT expired', code: 'PGRST303'));
 
-    await vm.save(const AccountDraft(code: '1', name: 'x', type: AccountType.asset, isContra: false));
+    await vm.save(const AccountDraft(code: '1', name: 'x', subtype: AccountSubtype.currentAsset, isContra: false));
 
     expect(vm.urgentError.isUrgent, isTrue);
   });
@@ -149,7 +149,7 @@ void main() {
     await vm.setActive(cash, false);
 
     expect(vm.state.accounts.firstWhere((a) => a.id == '1').isActive, isFalse);
-    expect(vm.state.groups[AccountType.asset], isNull);
+    expect(vm.state.groups[AccountSubtype.currentAsset], isNull);
   });
 
   test('delete removes the row; failure keeps it and reports', () async {

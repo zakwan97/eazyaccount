@@ -224,7 +224,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get companyNameLabel => 'Nama syarikat';
 
   @override
-  String get registrationNoLabel => 'No. pendaftaran (pilihan)';
+  String get registrationNoLabel => 'No. pendaftaran';
 
   @override
   String get fiscalYearStartLabel => 'Tahun kewangan bermula pada';
@@ -286,7 +286,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get accountTypeLabel => 'Jenis';
 
   @override
-  String get descriptionLabel => 'Keterangan (pilihan)';
+  String get descriptionLabel => 'Keterangan';
 
   @override
   String get activeLabel => 'Aktif';
@@ -431,7 +431,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get entryTypeLabel => 'Jenis catatan';
 
   @override
-  String get referenceLabel => 'Rujukan (pilihan)';
+  String get referenceLabel => 'Rujukan';
 
   @override
   String get explanationLabel => 'Keterangan';
@@ -683,4 +683,1694 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get errorAnonymousDisabled =>
       'Log masuk tanpa nama dimatikan dalam Supabase. Hidupkan \"Allow anonymous sign-ins\" di Authentication → Sign In / Providers, atau tetapkan SKIP_LOGIN kepada false.';
+
+  @override
+  String get postClosingLabel => 'Selepas tutup';
+
+  @override
+  String get worksheetTitle => 'Kertas Kerja';
+
+  @override
+  String get worksheetSubtitle =>
+      'Kertas kerja 10 lajur daripada imbangan duga hingga kunci kira-kira';
+
+  @override
+  String get statementsTitle => 'Penyata Kewangan';
+
+  @override
+  String get statementsSubtitle =>
+      'Untung rugi, perubahan ekuiti, kedudukan kewangan dan aliran tunai';
+
+  @override
+  String get closingTitle => 'Tutup Akaun Akhir Tahun';
+
+  @override
+  String get closingSubtitle =>
+      'Tutup hasil, belanja dan ambilan ke modal, kemudian kunci tahun';
+
+  @override
+  String get fiscalYearLabel => 'Tahun kewangan';
+
+  @override
+  String fiscalYearRange(DateTime start, DateTime end) {
+    final intl.DateFormat startDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String startString = startDateFormat.format(start);
+    final intl.DateFormat endDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String endString = endDateFormat.format(end);
+
+    return '$startString – $endString';
+  }
+
+  @override
+  String get closedTag => 'Ditutup';
+
+  @override
+  String yearClosedOn(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Ditutup pada $dateString';
+  }
+
+  @override
+  String get wsTrialBalance => 'Imbangan duga';
+
+  @override
+  String get wsAdjustments => 'Pelarasan';
+
+  @override
+  String get wsAdjustedTrialBalance => 'Imbangan duga terlaras';
+
+  @override
+  String get wsIncomeStatement => 'Penyata pendapatan';
+
+  @override
+  String get wsBalanceSheet => 'Kunci kira-kira';
+
+  @override
+  String get worksheetBalances => 'Semua lajur sepadan';
+
+  @override
+  String get worksheetUnbalanced => 'Lajur tidak sepadan';
+
+  @override
+  String get worksheetEmpty =>
+      'Belum ada catatan dipos dalam tahun kewangan ini.';
+
+  @override
+  String get incomeStatementTitle => 'Penyata Untung Rugi';
+
+  @override
+  String get changesInEquityTitle => 'Penyata Perubahan Ekuiti';
+
+  @override
+  String get financialPositionTitle => 'Penyata Kedudukan Kewangan';
+
+  @override
+  String forPeriodEnded(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Bagi tempoh berakhir $dateString';
+  }
+
+  @override
+  String get totalRevenue => 'Jumlah hasil';
+
+  @override
+  String get totalExpenses => 'Jumlah belanja';
+
+  @override
+  String get openingCapital => 'Modal awal tempoh';
+
+  @override
+  String get capitalIntroduced => 'Tambah: Modal tambahan';
+
+  @override
+  String get addNetProfit => 'Tambah: Untung bersih';
+
+  @override
+  String get lessNetLoss => 'Tolak: Rugi bersih';
+
+  @override
+  String get lessDrawings => 'Tolak: Ambilan';
+
+  @override
+  String get closingCapital => 'Modal akhir tempoh';
+
+  @override
+  String get totalAssets => 'Jumlah aset';
+
+  @override
+  String get totalLiabilities => 'Jumlah liabiliti';
+
+  @override
+  String get ownersEquity => 'Ekuiti pemilik';
+
+  @override
+  String get totalLiabilitiesEquity => 'Jumlah liabiliti dan ekuiti';
+
+  @override
+  String get statementBalances => 'Aset = Liabiliti + Ekuiti';
+
+  @override
+  String statementUnbalanced(String amount) {
+    return 'Aset dan liabiliti + ekuiti berbeza sebanyak $amount';
+  }
+
+  @override
+  String get closingNoOpenYear =>
+      'Tiada tahun kewangan terbuka yang mempunyai catatan dipos.';
+
+  @override
+  String get closingCapitalAccount => 'Akaun modal';
+
+  @override
+  String get closingIncomeSummaryAccount => 'Akaun Ikhtisar Pendapatan';
+
+  @override
+  String closingStepsTitle(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Catatan penutup yang akan dipos pada $dateString';
+  }
+
+  @override
+  String get closingStep1 => 'Tutup akaun hasil ke Ikhtisar Pendapatan';
+
+  @override
+  String get closingStep2 => 'Tutup akaun belanja ke Ikhtisar Pendapatan';
+
+  @override
+  String get closingStep3 => 'Tutup Ikhtisar Pendapatan ke Modal';
+
+  @override
+  String get closingStep4 => 'Tutup Ambilan ke Modal';
+
+  @override
+  String get capitalAfterClosing => 'Modal selepas tutup';
+
+  @override
+  String get actionCloseYear => 'Tutup tahun kewangan';
+
+  @override
+  String get closeYearConfirmTitle => 'Tutup tahun kewangan ini?';
+
+  @override
+  String closeYearConfirmMessage(DateTime start, DateTime end) {
+    final intl.DateFormat startDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String startString = startDateFormat.format(start);
+    final intl.DateFormat endDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String endString = endDateFormat.format(end);
+
+    return 'Ini akan mengepos catatan penutup dan mengunci $startString – $endString. Tiada catatan boleh dipos ke tahun ini selepas itu, dan ia tidak boleh dibatalkan.';
+  }
+
+  @override
+  String get yearClosed => 'Tahun kewangan ditutup';
+
+  @override
+  String get actionViewPostClosingTb => 'Lihat imbangan duga selepas tutup';
+
+  @override
+  String get errorEarlierYearOpen => 'Tutup tahun kewangan sebelumnya dahulu.';
+
+  @override
+  String get errorDraftsInYear =>
+      'Pos atau padam draf yang bertarikh dalam tahun ini dahulu.';
+
+  @override
+  String get errorInvalidClosingAccounts =>
+      'Pilih dua akaun ekuiti berbeza yang berbaki normal kredit untuk Modal dan Ikhtisar Pendapatan.';
+
+  @override
+  String get optional => 'pilihan';
+
+  @override
+  String get actionExportPdf => 'Eksport PDF';
+
+  @override
+  String lessItem(String name) {
+    return 'Tolak: $name';
+  }
+
+  @override
+  String get netRevenue => 'Hasil bersih';
+
+  @override
+  String get lessCostOfSales => 'Tolak: Kos jualan';
+
+  @override
+  String get grossProfit => 'Untung kasar';
+
+  @override
+  String get grossLoss => 'Rugi kasar';
+
+  @override
+  String get addOtherIncome => 'Tambah: Pendapatan lain';
+
+  @override
+  String get totalOtherIncome => 'Jumlah pendapatan lain';
+
+  @override
+  String get lessExpenses => 'Tolak: Belanja';
+
+  @override
+  String get profitForPeriod => 'Untung bagi tempoh';
+
+  @override
+  String get lossForPeriod => 'Rugi bagi tempoh';
+
+  @override
+  String get assetsHeading => 'ASET';
+
+  @override
+  String get nonCurrentAssets => 'Aset bukan semasa';
+
+  @override
+  String get totalNonCurrentAssets => 'Jumlah aset bukan semasa';
+
+  @override
+  String get currentAssets => 'Aset semasa';
+
+  @override
+  String get totalCurrentAssets => 'Jumlah aset semasa';
+
+  @override
+  String get equityAndLiabilitiesHeading => 'EKUITI DAN LIABILITI';
+
+  @override
+  String get equityHeading => 'Ekuiti';
+
+  @override
+  String get capitalLine => 'Modal';
+
+  @override
+  String get closingEquity => 'Ekuiti akhir';
+
+  @override
+  String get nonCurrentLiabilities => 'Liabiliti bukan semasa';
+
+  @override
+  String get totalNonCurrentLiabilities => 'Jumlah liabiliti bukan semasa';
+
+  @override
+  String get currentLiabilities => 'Liabiliti semasa';
+
+  @override
+  String get totalCurrentLiabilities => 'Jumlah liabiliti semasa';
+
+  @override
+  String get cashFlowTitle => 'Penyata Aliran Tunai';
+
+  @override
+  String get cfOperating => 'Aliran tunai daripada aktiviti operasi';
+
+  @override
+  String get cfCustomers => 'Tunai diterima daripada pelanggan';
+
+  @override
+  String get cfSuppliers => 'Tunai dibayar kepada pembekal dan pekerja';
+
+  @override
+  String get cfOtherOperating => 'Aliran tunai operasi lain';
+
+  @override
+  String get cfNetOperating =>
+      'Tunai bersih daripada / (digunakan dalam) aktiviti operasi';
+
+  @override
+  String get cfInvesting => 'Aliran tunai daripada aktiviti pelaburan';
+
+  @override
+  String get cfNetInvesting =>
+      'Tunai bersih daripada / (digunakan dalam) aktiviti pelaburan';
+
+  @override
+  String get cfFinancing => 'Aliran tunai daripada aktiviti pembiayaan';
+
+  @override
+  String get cfNetFinancing =>
+      'Tunai bersih daripada / (digunakan dalam) aktiviti pembiayaan';
+
+  @override
+  String get cfNetChange => 'Pertambahan / (pengurangan) bersih tunai';
+
+  @override
+  String get cfOpening => 'Tunai dan kesetaraan tunai awal';
+
+  @override
+  String get cfClosing => 'Tunai dan kesetaraan tunai akhir';
+
+  @override
+  String get cfReconciles => 'Sepadan dengan baki tunai dalam lejar';
+
+  @override
+  String cfNotReconciled(String amount) {
+    return 'Berbeza daripada baki tunai dalam lejar sebanyak $amount';
+  }
+
+  @override
+  String get ledgerViewRunning => 'Baki berjalan';
+
+  @override
+  String get ledgerViewTAccount => 'Akaun-T';
+
+  @override
+  String get sundries => 'Pelbagai';
+
+  @override
+  String get balanceBd => 'Baki b/b';
+
+  @override
+  String get balanceCd => 'Baki h/b';
+
+  @override
+  String get particularsLabel => 'Butiran';
+
+  @override
+  String get folioLabel => 'Folio';
+
+  @override
+  String get amountLabel => 'Amaun';
+
+  @override
+  String get accountGroupLabel => 'Kumpulan';
+
+  @override
+  String get actionPickFromList => 'Pilih daripada senarai akaun';
+
+  @override
+  String get templatePickerTitle => 'Senarai akaun';
+
+  @override
+  String get templateSearchHint => 'Cari, cth. sewa, gas, peralatan';
+
+  @override
+  String get templateNoMatch =>
+      'Tiada akaun sepadan. Tutup senarai ini dan taip sendiri.';
+
+  @override
+  String get isCashLabel => 'Dikira sebagai tunai';
+
+  @override
+  String get isCashHint => 'Ditunjukkan dalam penyata aliran tunai';
+
+  @override
+  String get systemTag => 'Digunakan aplikasi';
+
+  @override
+  String get cashTag => 'Tunai';
+
+  @override
+  String get systemAccountNotice =>
+      'Aplikasi merekod ke akaun ini secara automatik, jadi kumpulannya tidak boleh diubah dan ia tidak boleh dipadam atau dinyahaktifkan. Anda masih boleh menukar namanya.';
+
+  @override
+  String get errorSystemAccount =>
+      'Aplikasi menggunakan akaun ini, jadi ia tidak boleh dipadam, dinyahaktifkan atau dipindahkan ke kumpulan lain.';
+
+  @override
+  String get accountSubtypeCurrentAsset => 'Aset semasa';
+
+  @override
+  String get accountSectionCurrentAsset =>
+      'Tunai, stok dan wang yang dihutang kepada anda';
+
+  @override
+  String get accountSubtypeNonCurrentAsset => 'Aset bukan semasa';
+
+  @override
+  String get accountSectionNonCurrentAsset =>
+      'Peralatan, perabot dan kenderaan';
+
+  @override
+  String get accountSubtypeIntangibleAsset => 'Aset tak ketara';
+
+  @override
+  String get accountSectionIntangibleAsset => 'Jenama, perisian dan lesen';
+
+  @override
+  String get accountSubtypeLongTermInvestment => 'Aset kewangan';
+
+  @override
+  String get accountSectionLongTermInvestment => 'Pelaburan jangka panjang';
+
+  @override
+  String get accountSubtypeCurrentLiability => 'Liabiliti semasa';
+
+  @override
+  String get accountSectionCurrentLiability =>
+      'Bil dan hutang yang perlu dibayar dalam setahun';
+
+  @override
+  String get accountSubtypeNonCurrentLiability => 'Liabiliti bukan semasa';
+
+  @override
+  String get accountSectionNonCurrentLiability => 'Pinjaman jangka panjang';
+
+  @override
+  String get accountSubtypeCapital => 'Modal';
+
+  @override
+  String get accountSectionCapital => 'Wang pemilik dalam perniagaan';
+
+  @override
+  String get accountSubtypeDrawings => 'Ambilan';
+
+  @override
+  String get accountSectionDrawings => 'Wang yang diambil oleh pemilik';
+
+  @override
+  String get accountSubtypeIncomeSummary => 'Ikhtisar pendapatan';
+
+  @override
+  String get accountSectionIncomeSummary => 'Penutupan akhir tahun';
+
+  @override
+  String get accountSubtypeShareCapital => 'Modal saham';
+
+  @override
+  String get accountSectionShareCapital => 'Saham';
+
+  @override
+  String get accountSubtypeReserve => 'Rizab';
+
+  @override
+  String get accountSectionReserve => 'Rizab';
+
+  @override
+  String get accountSubtypeRetainedEarnings => 'Pendapatan tertahan';
+
+  @override
+  String get accountSectionRetainedEarnings =>
+      'Keuntungan yang disimpan dalam perniagaan';
+
+  @override
+  String get accountSubtypeDividends => 'Dividen';
+
+  @override
+  String get accountSectionDividends => 'Dividen dibayar kepada pemilik';
+
+  @override
+  String get accountSubtypeSales => 'Jualan';
+
+  @override
+  String get accountSectionSales => 'Hasil jualan makanan dan minuman';
+
+  @override
+  String get accountSubtypeSalesContra => 'Pulangan dan diskaun jualan';
+
+  @override
+  String get accountSectionSalesContra =>
+      'Bayaran balik dan diskaun yang diberi';
+
+  @override
+  String get accountSubtypeOtherIncome => 'Pendapatan lain';
+
+  @override
+  String get accountSectionOtherIncome => 'Wang masuk lain';
+
+  @override
+  String get accountSubtypeCostOfSales => 'Kos jualan';
+
+  @override
+  String get accountSectionCostOfSales => 'Kos makanan yang dijual';
+
+  @override
+  String get accountSubtypeOperatingExpense => 'Belanja operasi';
+
+  @override
+  String get accountSectionOperatingExpense => 'Kos menjalankan kedai';
+
+  @override
+  String get accountSubtypeFinanceCost => 'Kos kewangan';
+
+  @override
+  String get accountSectionFinanceCost => 'Faedah pinjaman';
+
+  @override
+  String get accountSubtypeTaxExpense => 'Belanja cukai';
+
+  @override
+  String get accountSectionTaxExpense => 'Cukai';
+
+  @override
+  String get navHome => 'Utama';
+
+  @override
+  String get navBooks => 'Buku Akaun';
+
+  @override
+  String get navMore => 'Lagi';
+
+  @override
+  String get booksTitle => 'Buku Akaun';
+
+  @override
+  String get journalHubSubtitle => 'Setiap catatan, oleh anda atau aplikasi';
+
+  @override
+  String get chartHubSubtitle => 'Senarai akaun yang digunakan kedai';
+
+  @override
+  String get moreTitle => 'Lagi';
+
+  @override
+  String get profileSubtitle => 'Bahasa, akaun anda dan log keluar';
+
+  @override
+  String get reportsShopSection => 'Laporan kedai';
+
+  @override
+  String get reportsAccountantSection => 'Untuk akauntan anda';
+
+  @override
+  String get reportPlSubtitle => 'Adakah kedai untung?';
+
+  @override
+  String get reportFpSubtitle => 'Apa yang kedai miliki dan hutang';
+
+  @override
+  String get reportCfSubtitle => 'Dari mana tunai datang dan ke mana ia pergi';
+
+  @override
+  String get reportEquitySubtitle => 'Bagaimana modal anda berubah';
+
+  @override
+  String get homeCashTitle => 'Wang yang ada sekarang';
+
+  @override
+  String get homeSalesToday => 'Jualan hari ini';
+
+  @override
+  String homeYesterday(String amount) {
+    return 'Semalam: $amount';
+  }
+
+  @override
+  String get homeThisMonth => 'Bulan ini';
+
+  @override
+  String get homeMonthSales => 'Jualan';
+
+  @override
+  String get homeMonthCosts => 'Kos';
+
+  @override
+  String get homeMonthProfit => 'Untung (anggaran)';
+
+  @override
+  String get homeMonthLoss => 'Rugi (anggaran)';
+
+  @override
+  String get homeProfitNote =>
+      'Jualan tolak kos makanan yang dijual dan kos operasi. Laporan Untung Rugi mempunyai angka muktamad.';
+
+  @override
+  String get homeQuickActions => 'Tindakan pantas';
+
+  @override
+  String get actionOwnerIn => 'Pemilik masukkan wang';
+
+  @override
+  String get actionOwnerOut => 'Pemilik ambil wang';
+
+  @override
+  String get entrySourceManual => 'Catatan jurnal';
+
+  @override
+  String get entrySourceOpening => 'Baki pembukaan';
+
+  @override
+  String get entrySourceOwner => 'Wang pemilik';
+
+  @override
+  String get entrySourceSale => 'Jualan';
+
+  @override
+  String get entrySourceSaleCogs => 'Kos makanan dijual';
+
+  @override
+  String get entrySourceExpense => 'Perbelanjaan';
+
+  @override
+  String get entrySourceStockPurchase => 'Stok dibeli';
+
+  @override
+  String get entrySourceStockAdjustment => 'Pelarasan stok';
+
+  @override
+  String get accountingEntryTitle => 'Catatan perakaunan';
+
+  @override
+  String get accountingEntryHint => 'Apa yang direkodkan dalam buku akaun';
+
+  @override
+  String get onboardingTitle => 'Sediakan kedai anda';
+
+  @override
+  String onboardingStepOf(int step, int total) {
+    return 'Langkah $step daripada $total';
+  }
+
+  @override
+  String get onboardingPaymentsTitle => 'Bagaimana pelanggan membayar?';
+
+  @override
+  String get onboardingPaymentsHint =>
+      'Tunai sentiasa aktif. Yang lain boleh diubah kemudian di Lagi → Kaedah bayaran.';
+
+  @override
+  String get paymentKindCash => 'Tunai';
+
+  @override
+  String get paymentKindDuitnow => 'DuitNow QR';
+
+  @override
+  String get paymentKindCard => 'Kad';
+
+  @override
+  String get paymentKindBank => 'Pindahan bank';
+
+  @override
+  String get paymentKindEwallet => 'E-dompet';
+
+  @override
+  String get onboardingMoneyTitle => 'Berapa banyak wang kedai hari ini?';
+
+  @override
+  String get onboardingMoneyHint =>
+      'Kira tunai dalam laci dan semak baki bank kedai. Biarkan kosong jika tiada.';
+
+  @override
+  String get openingCashDrawer => 'Tunai dalam laci';
+
+  @override
+  String get openingBank => 'Wang dalam bank';
+
+  @override
+  String get onboardingOwnedTitle => 'Apa yang kedai sudah miliki?';
+
+  @override
+  String get onboardingOwnedHint =>
+      'Anggaran nilai setiap satu hari ini. Langkau yang kedai tiada.';
+
+  @override
+  String get openingStock => 'Bahan dan pembungkusan dalam stok';
+
+  @override
+  String get openingKitchen => 'Peralatan dapur (gril, penggoreng, peti sejuk)';
+
+  @override
+  String get openingFurniture => 'Meja, kerusi dan papan tanda';
+
+  @override
+  String get openingVehicles => 'Motosikal atau van';
+
+  @override
+  String get openingPos => 'POS, tablet atau pencetak';
+
+  @override
+  String get openingRenovation => 'Ubah suai kedai';
+
+  @override
+  String get onboardingOwedTitle => 'Adakah kedai berhutang dengan sesiapa?';
+
+  @override
+  String get onboardingOwedHint =>
+      'Bil pembekal belum bayar dan pinjaman. Biarkan kosong jika tiada.';
+
+  @override
+  String get openingSuppliers => 'Bil pembekal belum bayar';
+
+  @override
+  String get openingShortLoan => 'Pinjaman perlu dibayar dalam setahun';
+
+  @override
+  String get openingBankLoan => 'Pinjaman bank jangka panjang';
+
+  @override
+  String get onboardingSummaryTitle => 'Kedudukan permulaan anda';
+
+  @override
+  String get onboardingHas => 'Kedai ada';
+
+  @override
+  String get onboardingOwes => 'Kedai berhutang';
+
+  @override
+  String get onboardingCapital => 'Modal anda (apa yang anda masukkan)';
+
+  @override
+  String get onboardingCapitalNegative =>
+      'Kedai berhutang lebih daripada yang ada, jadi modal anda bermula di bawah sifar.';
+
+  @override
+  String get onboardingDateLabel => 'Tarikh mula';
+
+  @override
+  String get actionNext => 'Seterusnya';
+
+  @override
+  String get actionBack => 'Kembali';
+
+  @override
+  String get actionFinishSetup => 'Mula guna BurgerBoss';
+
+  @override
+  String get errorAlreadyOnboarded => 'Kedai ini sudah disediakan.';
+
+  @override
+  String get errorPaymentAccount =>
+      'Pilih akaun tunai, bank atau penyelesaian kad.';
+
+  @override
+  String get ownerMoneyInHint =>
+      'Wang anda sendiri yang dimasukkan ke kedai, cth. untuk beli peralatan atau tambah baki bank.';
+
+  @override
+  String get ownerMoneyOutHint =>
+      'Wang yang anda ambil dari kedai untuk kegunaan peribadi. Ia bukan perbelanjaan kedai.';
+
+  @override
+  String get ownerMoneyIntoLabel => 'Masuk ke';
+
+  @override
+  String get ownerMoneyFromLabel => 'Diambil dari';
+
+  @override
+  String get noteLabel => 'Nota';
+
+  @override
+  String ownerMoneyInSaved(String amount) {
+    return 'Disimpan. RM $amount dimasukkan ke kedai.';
+  }
+
+  @override
+  String ownerMoneyOutSaved(String amount) {
+    return 'Disimpan. RM $amount diambil dari kedai.';
+  }
+
+  @override
+  String get paymentMethodsTitle => 'Kaedah bayaran';
+
+  @override
+  String get paymentMethodsSubtitle =>
+      'Cara pelanggan bayar dan ke mana wang pergi';
+
+  @override
+  String get paymentLandsIn => 'Wang masuk ke';
+
+  @override
+  String get navSpend => 'Belanja';
+
+  @override
+  String get spendTitle => 'Perbelanjaan';
+
+  @override
+  String get actionRecordExpense => 'Rekod perbelanjaan';
+
+  @override
+  String get expenseWhatFor => 'Untuk apa?';
+
+  @override
+  String get expensePaidFrom => 'Dibayar dari';
+
+  @override
+  String get expenseNotPaidYet => 'Belum bayar';
+
+  @override
+  String get expenseNotPaidHint =>
+      'Disimpan sebagai bil untuk dibayar kemudian. Lihat di bawah Bil belum bayar.';
+
+  @override
+  String get expensePayee => 'Dibayar kepada';
+
+  @override
+  String get expensePayeeHint => 'cth. TNB, tuan rumah, pembekal';
+
+  @override
+  String get receiptLabel => 'Gambar resit';
+
+  @override
+  String get actionTakePhoto => 'Ambil gambar';
+
+  @override
+  String get actionChoosePhoto => 'Pilih gambar';
+
+  @override
+  String get actionRemove => 'Buang';
+
+  @override
+  String get actionViewReceipt => 'Lihat resit';
+
+  @override
+  String expenseSaved(String amount) {
+    return 'Disimpan. RM $amount dibelanjakan.';
+  }
+
+  @override
+  String expenseBillSaved(String amount) {
+    return 'Disimpan. Bil RM $amount untuk dibayar kemudian.';
+  }
+
+  @override
+  String spendInMonth(String month) {
+    return 'Dibelanjakan pada $month';
+  }
+
+  @override
+  String get spendByCategory => 'Mengikut kategori';
+
+  @override
+  String get spendUnpaidTitle => 'Bil belum bayar';
+
+  @override
+  String spendUnpaidTotal(String amount) {
+    return '$amount perlu dibayar';
+  }
+
+  @override
+  String get spendHistory => 'Semua perbelanjaan bulan ini';
+
+  @override
+  String get spendEmpty => 'Tiada perbelanjaan direkod bulan ini.';
+
+  @override
+  String expenseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perbelanjaan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get statusUnpaid => 'Belum bayar';
+
+  @override
+  String get statusVoided => 'Dibatalkan';
+
+  @override
+  String get statusPaid => 'Dibayar';
+
+  @override
+  String get actionPayNow => 'Bayar sekarang';
+
+  @override
+  String get payBillTitle => 'Bayar bil ini';
+
+  @override
+  String get actionCancelExpense => 'Batalkan perbelanjaan';
+
+  @override
+  String get cancelExpenseTitle => 'Batalkan perbelanjaan ini?';
+
+  @override
+  String get cancelExpenseMessage =>
+      'Gunakan ini untuk kesilapan. Perbelanjaan kekal dalam sejarah sebagai dibatalkan, dan buku akaun diperbetulkan.';
+
+  @override
+  String get reasonLabel => 'Sebab';
+
+  @override
+  String get actionConfirm => 'Sahkan';
+
+  @override
+  String expensePaidOn(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Dibayar $dateString';
+  }
+
+  @override
+  String expenseCancelledBecause(String reason) {
+    return 'Dibatalkan: $reason';
+  }
+
+  @override
+  String get errorReceiptUpload =>
+      'Gambar resit tidak dapat dimuat naik. Semak sambungan anda dan cuba lagi.';
+
+  @override
+  String get errorExpenseCategory => 'Pilih untuk apa perbelanjaan ini.';
+
+  @override
+  String get errorExpenseChanged =>
+      'Perbelanjaan ini sudah berubah. Tarik ke bawah untuk muat semula.';
+
+  @override
+  String get errorDateBeforeExpense =>
+      'Tarikh tidak boleh sebelum tarikh perbelanjaan.';
+
+  @override
+  String get errorCategoryNameTaken => 'Kategori dengan nama ini sudah wujud.';
+
+  @override
+  String get expenseCategoriesTitle => 'Kategori perbelanjaan';
+
+  @override
+  String get expenseCategoriesSubtitle =>
+      'Apa yang anda belanjakan, dan akaun setiap satu direkod';
+
+  @override
+  String get addCategoryTitle => 'Kategori baharu';
+
+  @override
+  String get editCategoryTitle => 'Ubah kategori';
+
+  @override
+  String get categoryNameLabel => 'Nama';
+
+  @override
+  String get categoryAccountLabel => 'Direkod dalam akaun';
+
+  @override
+  String get actionAddCategory => 'Tambah kategori';
+
+  @override
+  String get spendingReportTitle => 'Perbelanjaan mengikut kategori';
+
+  @override
+  String get spendingReportSubtitle =>
+      'Ke mana wang dibelanjakan, bulan demi bulan';
+
+  @override
+  String expenseCategoryName(String key) {
+    String _temp0 = intl.Intl.selectLogic(
+      key,
+      {
+        'rent': 'Sewa',
+        'electricity': 'Elektrik',
+        'water': 'Air',
+        'gas': 'Gas memasak',
+        'internet': 'Internet dan telefon',
+        'wages': 'Upah pekerja',
+        'salaries': 'Gaji pekerja',
+        'packaging': 'Pembungkusan',
+        'repairs': 'Pembaikan',
+        'cleaning': 'Pembersihan',
+        'marketing': 'Pengiklanan',
+        'delivery': 'Penghantaran',
+        'commission': 'Komisen aplikasi penghantaran',
+        'card_fees': 'Caj kad dan QR',
+        'bank_charges': 'Caj bank',
+        'licences': 'Lesen dan permit',
+        'insurance': 'Insurans',
+        'other': 'Lain-lain',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get navSell => 'Jual';
+
+  @override
+  String get posNewSale => 'Jualan baharu';
+
+  @override
+  String get posToday => 'Jualan hari ini';
+
+  @override
+  String get allCategories => 'Semua';
+
+  @override
+  String productCategoryName(String key) {
+    String _temp0 = intl.Intl.selectLogic(
+      key,
+      {
+        'burgers': 'Burger',
+        'sides': 'Sampingan',
+        'drinks': 'Minuman',
+        'add_ons': 'Tambahan',
+        'other': 'Lain-lain',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cartItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String actionCharge(String amount) {
+    return 'Caj $amount';
+  }
+
+  @override
+  String get cartTitle => 'Pesanan';
+
+  @override
+  String get discountLabel => 'Diskaun';
+
+  @override
+  String get subtotalLabel => 'Jumlah kecil';
+
+  @override
+  String get actionClearCart => 'Kosongkan';
+
+  @override
+  String get checkoutTitle => 'Bayaran';
+
+  @override
+  String get payWith => 'Dibayar dengan';
+
+  @override
+  String get actionSplitPayment => 'Bayaran berpecah';
+
+  @override
+  String remainingLabel(String amount) {
+    return 'Baki perlu dibayar: $amount';
+  }
+
+  @override
+  String overpaidLabel(String amount) {
+    return 'Lebih $amount';
+  }
+
+  @override
+  String get cashGivenLabel => 'Tunai diberi pelanggan';
+
+  @override
+  String changeLabel(String amount) {
+    return 'Baki untuk dipulangkan: $amount';
+  }
+
+  @override
+  String get actionCompleteSale => 'Selesaikan jualan';
+
+  @override
+  String saleDoneTitle(int no) {
+    return 'Jualan #$no selesai';
+  }
+
+  @override
+  String saleNo(int no) {
+    return 'Jualan #$no';
+  }
+
+  @override
+  String get saleStatusRefunded => 'Dipulangkan';
+
+  @override
+  String get actionVoidSale => 'Batalkan jualan';
+
+  @override
+  String get voidSaleTitle => 'Batalkan jualan ini?';
+
+  @override
+  String get voidSaleMessage =>
+      'Untuk jualan yang direkod secara silap. Ia kekal dalam senarai sebagai dibatalkan, dan buku akaun diperbetulkan.';
+
+  @override
+  String get actionRefundSale => 'Pulangkan wang';
+
+  @override
+  String get refundTitle => 'Pulangkan wang jualan ini?';
+
+  @override
+  String refundMessage(String amount) {
+    return 'Pelanggan menerima $amount semula. Ia direkod sebagai pulangan jualan.';
+  }
+
+  @override
+  String get refundFrom => 'Wang dipulangkan dari';
+
+  @override
+  String get posTodayEmpty => 'Belum ada jualan hari ini.';
+
+  @override
+  String posTodayTotal(String amount) {
+    return 'Setakat ini hari ini: $amount';
+  }
+
+  @override
+  String get noProductsYet => 'Belum ada produk dalam menu.';
+
+  @override
+  String get actionEditMenu => 'Ubah menu';
+
+  @override
+  String get menuTitle => 'Menu';
+
+  @override
+  String get menuSubtitle => 'Produk, harga dan kategori';
+
+  @override
+  String get addProductTitle => 'Produk baharu';
+
+  @override
+  String get editProductTitle => 'Ubah produk';
+
+  @override
+  String get productNameLabel => 'Nama produk';
+
+  @override
+  String get priceLabel => 'Harga';
+
+  @override
+  String get categoryLabel => 'Kategori';
+
+  @override
+  String get actionAddProduct => 'Tambah produk';
+
+  @override
+  String get addMenuCategoryTitle => 'Kategori menu baharu';
+
+  @override
+  String get cardPayoutTitle => 'Bayaran kad diterima';
+
+  @override
+  String get cardPayoutHint =>
+      'Apabila bank membayar jualan kad anda. Masukkan amaun yang sampai ke bank dan caj yang diambil.';
+
+  @override
+  String get cardPayoutReceived => 'Diterima dalam bank';
+
+  @override
+  String get cardPayoutFee => 'Caj diambil';
+
+  @override
+  String get cardPayoutInto => 'Ke';
+
+  @override
+  String get cardPayoutSaved => 'Bayaran kad direkod.';
+
+  @override
+  String get salesReportTitle => 'Laporan jualan';
+
+  @override
+  String get salesReportSubtitle =>
+      'Produk terlaris, hari sibuk dan cara pelanggan bayar';
+
+  @override
+  String get rpSalesCount => 'Bilangan jualan';
+
+  @override
+  String get rpNetSales => 'Jualan selepas diskaun';
+
+  @override
+  String get rpRefunds => 'Bayaran balik';
+
+  @override
+  String get rpKept => 'Bersih selepas bayaran balik';
+
+  @override
+  String get rpAverage => 'Purata jualan';
+
+  @override
+  String get rpBestSellers => 'Paling laris';
+
+  @override
+  String get rpByDay => 'Mengikut hari';
+
+  @override
+  String get rpByPayment => 'Cara pelanggan bayar';
+
+  @override
+  String get rpByHour => 'Waktu sibuk';
+
+  @override
+  String rpQty(int qty) {
+    return '$qty dijual';
+  }
+
+  @override
+  String get rpNoSales => 'Tiada jualan bulan ini.';
+
+  @override
+  String get errorEmptySale => 'Tambah sesuatu ke pesanan dahulu.';
+
+  @override
+  String get errorSaleItems =>
+      'Sesuatu dalam pesanan tiada lagi dalam menu. Muat semula dan cuba lagi.';
+
+  @override
+  String get errorSaleDiscount => 'Diskaun tidak boleh melebihi pesanan.';
+
+  @override
+  String get errorSalePayments =>
+      'Jumlah bayaran mesti sama dengan jumlah pesanan.';
+
+  @override
+  String get errorSaleChanged =>
+      'Jualan ini sudah dibatalkan atau dipulangkan.';
+
+  @override
+  String get errorNothingToRefund => 'Tiada bayaran untuk jualan ini.';
+
+  @override
+  String get errorDateBeforeSale => 'Tarikh tidak boleh sebelum jualan.';
+
+  @override
+  String get errorNameTaken => 'Nama itu sudah digunakan.';
+
+  @override
+  String get navStock => 'Stok';
+
+  @override
+  String stockValue(String amount) {
+    return 'Nilai stok $amount';
+  }
+
+  @override
+  String stockLowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count item hampir habis',
+      zero: 'Tiada yang hampir habis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockLowOnly => 'Hampir habis sahaja';
+
+  @override
+  String get stockLowTag => 'Rendah';
+
+  @override
+  String stockOwedSuppliers(String amount) {
+    return 'Hutang kepada pembekal: $amount';
+  }
+
+  @override
+  String get actionPaySupplier => 'Bayar pembekal';
+
+  @override
+  String get supplierLabel => 'Pembekal';
+
+  @override
+  String get supplierHint => 'cth. Kedai Roti Ali';
+
+  @override
+  String get actionBuyStock => 'Beli stok';
+
+  @override
+  String get actionStockCount => 'Kira stok';
+
+  @override
+  String get actionAddItem => 'Tambah item';
+
+  @override
+  String get addItemTitle => 'Item stok baharu';
+
+  @override
+  String get editItemTitle => 'Ubah item stok';
+
+  @override
+  String get itemNameLabel => 'Nama item';
+
+  @override
+  String get unitLabel => 'Unit';
+
+  @override
+  String get minLevelLabel => 'Beri amaran apabila stok pada atau di bawah';
+
+  @override
+  String stockUnitName(String unit) {
+    String _temp0 = intl.Intl.selectLogic(
+      unit,
+      {
+        'unit': 'unit',
+        'piece': 'biji',
+        'pack': 'pek',
+        'kg': 'kg',
+        'g': 'g',
+        'l': 'L',
+        'ml': 'ml',
+        'other': 'unit',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String onHand(String qty, String unit) {
+    return '$qty $unit dalam stok';
+  }
+
+  @override
+  String avgCostEach(String amount, String unit) {
+    return 'Kos purata $amount setiap $unit';
+  }
+
+  @override
+  String get actionRecordWaste => 'Rekod pembaziran';
+
+  @override
+  String get wasteQtyLabel => 'Berapa banyak dibazir';
+
+  @override
+  String get wasteReasonExpired => 'Tamat tempoh';
+
+  @override
+  String get wasteReasonSpoiled => 'Rosak';
+
+  @override
+  String get wasteReasonDropped => 'Terjatuh';
+
+  @override
+  String get wasteSaved => 'Pembaziran direkod.';
+
+  @override
+  String get actionStartingStock => 'Tetapkan stok permulaan';
+
+  @override
+  String get startingStockHint =>
+      'Stok yang sudah ada sebelum menggunakan BurgerBoss. Ia direkod sebagai modal yang anda bawa ke kedai.';
+
+  @override
+  String get qtyLabel => 'Kuantiti';
+
+  @override
+  String get unitCostLabel => 'Kos seunit';
+
+  @override
+  String get stockHistory => 'Sejarah';
+
+  @override
+  String movementKind(String kind) {
+    String _temp0 = intl.Intl.selectLogic(
+      kind,
+      {
+        'opening': 'Stok permulaan',
+        'purchase': 'Dibeli',
+        'sale': 'Dijual',
+        'sale_void': 'Jualan dibatalkan',
+        'waste': 'Dibazir',
+        'other': 'Dikira',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noStockItems => 'Belum ada item stok.';
+
+  @override
+  String get lineTotalCost => 'Jumlah dibayar untuk item ini';
+
+  @override
+  String perUnit(String amount) {
+    return '$amount seunit';
+  }
+
+  @override
+  String get owedToSupplier => 'Hutang pembekal';
+
+  @override
+  String get owedHint =>
+      'Disimpan sebagai hutang kepada pembekal. Bayar kemudian di tab Stok.';
+
+  @override
+  String get stockBoughtSaved => 'Stok disimpan.';
+
+  @override
+  String get countHint =>
+      'Masukkan apa yang ada di rak sekarang. Biarkan item kosong untuk melangkaunya.';
+
+  @override
+  String onRecordLabel(String qty) {
+    return 'Dalam rekod: $qty';
+  }
+
+  @override
+  String countDifference(String value) {
+    return 'Perbezaan: $value';
+  }
+
+  @override
+  String get countSaved => 'Kiraan stok disimpan.';
+
+  @override
+  String recipeTitle(String name) {
+    return '$name: bahan';
+  }
+
+  @override
+  String get recipeHint =>
+      'Apa yang digunakan untuk satu, supaya stok dan kos jualan dikemas kini apabila dijual.';
+
+  @override
+  String recipeCost(String amount) {
+    return 'Kos membuat satu: $amount';
+  }
+
+  @override
+  String recipeMargin(String amount, int percent) {
+    return 'Untung setiap jualan: $amount ($percent%)';
+  }
+
+  @override
+  String get actionIngredients => 'Bahan';
+
+  @override
+  String get recipeSaved => 'Bahan disimpan.';
+
+  @override
+  String get errorEmptyPurchase => 'Tambah sekurang-kurangnya satu item.';
+
+  @override
+  String get errorRecipe => 'Semak bahan dan kuantiti.';
+
+  @override
+  String get errorItemHasMovements =>
+      'Item ini sudah ada rekod stok, jadi stok permulaan tidak boleh ditetapkan. Gunakan Kira stok.';
+
+  @override
+  String get errorInventoryAccount => 'Pilih akaun inventori.';
+
+  @override
+  String get roleManager => 'Pengurus';
+
+  @override
+  String get roleCashier => 'Juruwang';
+
+  @override
+  String get roleInventoryStaff => 'Kakitangan stok';
+
+  @override
+  String get roleOwnerHint => 'Semua, termasuk pengguna dan tetapan';
+
+  @override
+  String get roleManagerHint =>
+      'Jualan, perbelanjaan, stok, menu dan laporan; boleh batalkan jualan';
+
+  @override
+  String get roleAccountantHint =>
+      'Buku akaun, jurnal dan penutupan, serta semua yang pengurus boleh buat';
+
+  @override
+  String get roleCashierHint => 'Merekod jualan sahaja';
+
+  @override
+  String get roleInventoryStaffHint =>
+      'Membeli stok, merekod pembaziran dan mengira stok';
+
+  @override
+  String get roleViewerHint => 'Boleh lihat tetapi tidak boleh ubah apa-apa';
+
+  @override
+  String get membersTitle => 'Pengguna';
+
+  @override
+  String get membersSubtitle =>
+      'Siapa boleh guna kedai ini, dan apa yang mereka boleh buat';
+
+  @override
+  String get actionInvite => 'Jemput seseorang';
+
+  @override
+  String get inviteRoleTitle => 'Apa tugas mereka?';
+
+  @override
+  String get inviteCodeTitle => 'Kod jemputan';
+
+  @override
+  String inviteCodeHint(String role) {
+    return 'Kongsi kod ini. Mereka mendaftar, pilih Sertai kedai dan masukkan kod. Mereka menyertai sebagai $role. Kod sah sekali sahaja, selama 7 hari.';
+  }
+
+  @override
+  String get openInvites => 'Kod belum digunakan';
+
+  @override
+  String inviteExpires(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Tamat $dateString';
+  }
+
+  @override
+  String get youLabel => '(anda)';
+
+  @override
+  String get actionRemoveMember => 'Buang dari kedai';
+
+  @override
+  String removeMemberTitle(String email) {
+    return 'Buang $email?';
+  }
+
+  @override
+  String get removeMemberMessage =>
+      'Mereka tidak lagi boleh membuka kedai ini. Rekod lama mereka kekal.';
+
+  @override
+  String get actionCopy => 'Salin';
+
+  @override
+  String get copiedLabel => 'Disalin';
+
+  @override
+  String get joinShopTitle => 'Sertai kedai';
+
+  @override
+  String get joinShopHint =>
+      'Ada kod jemputan daripada pemilik kedai? Masukkan di sini.';
+
+  @override
+  String get inviteCodeLabel => 'Kod jemputan';
+
+  @override
+  String get actionJoin => 'Sertai';
+
+  @override
+  String get orCreateShop => 'Atau cipta kedai anda sendiri:';
+
+  @override
+  String get errorInvalidInvite =>
+      'Kod itu salah, sudah digunakan atau telah tamat.';
+
+  @override
+  String get waitingOwnerTitle => 'Menunggu pemilik';
+
+  @override
+  String get waitingOwnerMessage =>
+      'Pemilik belum selesai menyediakan kedai ini. Cuba lagi kemudian.';
+
+  @override
+  String get auditTitle => 'Log audit';
+
+  @override
+  String get auditSubtitle =>
+      'Siapa membatalkan, memulangkan, mengubah harga atau melaras stok';
+
+  @override
+  String get auditEmpty => 'Belum ada rekod.';
+
+  @override
+  String auditAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(
+      action,
+      {
+        'sale_voided': 'Jualan dibatalkan',
+        'sale_refunded': 'Jualan dipulangkan',
+        'expense_voided': 'Perbelanjaan dibatalkan',
+        'expense_paid': 'Bil dibayar',
+        'price_changed': 'Harga diubah',
+        'product_added': 'Produk ditambah',
+        'product_deactivated': 'Produk dinyahaktifkan',
+        'stock_waste': 'Stok dibazir',
+        'stock_count': 'Stok dikira',
+        'stock_opening': 'Stok permulaan ditetapkan',
+        'entry_reversed': 'Catatan jurnal diterbalikkan',
+        'year_closed': 'Tahun ditutup',
+        'member_joined': 'Menyertai kedai',
+        'role_changed': 'Peranan diubah',
+        'member_removed': 'Dibuang dari kedai',
+        'account_added': 'Akaun ditambah',
+        'account_changed': 'Akaun diubah',
+        'account_deleted': 'Akaun dipadam',
+        'payment_method_changed': 'Kaedah bayaran diubah',
+        'other': 'Perubahan',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String auditBy(String email) {
+    return 'oleh $email';
+  }
+
+  @override
+  String get guidedTitle => 'Catatan berpandu';
+
+  @override
+  String get guidedSubtitle =>
+      'Transaksi biasa dengan debit dan kredit sudah diisi';
+
+  @override
+  String guidedName(String t) {
+    String _temp0 = intl.Intl.selectLogic(
+      t,
+      {
+        'buyEquipment': 'Beli peralatan',
+        'takeLoan': 'Ambil pinjaman',
+        'repayLoan': 'Bayar balik pinjaman',
+        'depreciation': 'Rekod susut nilai',
+        'prepay': 'Bayar pendahuluan',
+        'usePrepaid': 'Guna bayaran pendahuluan',
+        'other': 'Catatan',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String guidedHint(String t) {
+    String _temp0 = intl.Intl.selectLogic(
+      t,
+      {
+        'buyEquipment':
+            'Gril, peti sejuk, perabot atau kenderaan yang digunakan kedai bertahun-tahun.',
+        'takeLoan': 'Wang yang dipinjam daripada bank atau orang lain.',
+        'repayLoan': 'Sebahagian pinjaman dibayar balik, termasuk faedah.',
+        'depreciation':
+            'Susut nilai peralatan bagi tempoh ini (catatan pelarasan).',
+        'prepay': 'Sewa atau insurans yang dibayar lebih awal.',
+        'usePrepaid':
+            'Bahagian bayaran pendahuluan yang digunakan tempoh ini (catatan pelarasan).',
+        'other': '',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String guidedDebitLabel(String t) {
+    String _temp0 = intl.Intl.selectLogic(
+      t,
+      {
+        'buyEquipment': 'Apa yang dibeli?',
+        'takeLoan': 'Wang masuk ke',
+        'repayLoan': 'Pinjaman yang mana?',
+        'depreciation': 'Akaun belanja',
+        'prepay': 'Dibayar lebih awal untuk',
+        'usePrepaid': 'Digunakan sebagai',
+        'other': 'Debit',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String guidedCreditLabel(String t) {
+    String _temp0 = intl.Intl.selectLogic(
+      t,
+      {
+        'buyEquipment': 'Dibayar dari',
+        'takeLoan': 'Pinjaman yang mana?',
+        'repayLoan': 'Dibayar dari',
+        'depreciation': 'Susut nilai untuk',
+        'prepay': 'Dibayar dari',
+        'usePrepaid': 'Diambil dari',
+        'other': 'Kredit',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get interestLabel => 'Faedah dibayar';
+
+  @override
+  String get guidedNoAccounts =>
+      'Belum ada akaun yang sesuai. Tambah dalam Carta Akaun dahulu.';
 }

@@ -14,7 +14,9 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
+  #C
   cupertino_icons: ^1.0.6
+  cupertino_calendar_picker: ^2.2.6
 
   #F
   flutter_screenutil_plus: ^1.5.0
@@ -26,13 +28,19 @@ dependencies:
   modal_bottom_sheet: ^3.0.0
 
   #I
+  # Not used directly. pdf caps archive <4.1, but image 4.11+ calls an
+  # archive 4.6 API while still allowing archive 4.0.x, and fails to compile.
+  image: ">=4.5.0 <4.9.0"
   intl: ^0.20.2 # pinned to 0.20.2 by flutter_localizations
 
   #P
+  pdf: ^3.12.0
+  printing: ^5.14.3
   provider: ^6.1.5+1
   
   #S
   supabase_flutter: ^2.18.3
+  image_picker: ^1.2.4
 
 
 dev_dependencies:

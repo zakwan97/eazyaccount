@@ -13,7 +13,9 @@ import '../../utils/responsive.dart';
 import '../../viewmodel/company/company_view_model.dart';
 import '../../viewmodel/journal/journal_entry_form_view_model.dart';
 import '../base_stateful_page.dart';
+import '../widgets/app_date_picker.dart';
 import '../widgets/app_dialog.dart';
+import '../widgets/custom_text_form_field.dart';
 import '../widgets/form_fields.dart';
 import 'widgets/entry_labels.dart';
 import 'widgets/journal_line_row.dart';
@@ -44,6 +46,8 @@ class _JournalEntryFormPageState extends BaseStatefulState<JournalEntryFormPage>
   late final JournalEntryFormViewModel _vm = context.read<JournalEntryFormViewModel>();
   late final TextEditingController _description = TextEditingController(text: _vm.state.description);
   late final TextEditingController _reference = TextEditingController(text: _vm.state.reference);
+  final _referenceFocus = FocusNode();
+  final _descriptionFocus = FocusNode();
   ErrorModel? _urgentErrorObservable;
 
   @override
@@ -59,6 +63,8 @@ class _JournalEntryFormPageState extends BaseStatefulState<JournalEntryFormPage>
   void dispose() {
     _description.dispose();
     _reference.dispose();
+    _referenceFocus.dispose();
+    _descriptionFocus.dispose();
     super.dispose();
   }
 
@@ -69,14 +75,10 @@ class _JournalEntryFormPageState extends BaseStatefulState<JournalEntryFormPage>
   PreferredSizeWidget? appbar() =>
       AppBar(title: Text(_vm.isEdit ? context.l10n.editEntryTitle : context.l10n.newEntryTitle));
 
-  Future<void> _pickDate() async {
-    final current = _vm.state.date;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: current,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
+  /// [fieldContext] is the date field's, so the calendar opens beside it.
+  Future<void> _pickDate(BuildContext fieldContext) async {
+    FocusScope.of(context).unfocus();
+    final picked = await showAppDatePicker(fieldContext, initialDate: _vm.state.date);
     if (picked != null) _vm.setDate(picked);
   }
 
@@ -160,40 +162,57 @@ class _JournalEntryFormPageState extends BaseStatefulState<JournalEntryFormPage>
       (vm) => (vm.state.date, vm.state.type, vm.state.isSaving),
     );
 
-    final dateField = InkWell(
-      onTap: isSaving ? null : _pickDate,
-      borderRadius: BorderRadius.circular(AppSizer.sp8),
-      child: InputDecorator(
-        decoration: appInputDecoration(
-          label: l10n.entryDateLabel,
-          suffixIcon: const Icon(Icons.calendar_today_outlined),
+    final dateField = LabeledField(
+      l10n.entryDateLabel,
+      isRequired: true,
+      child: Builder(
+        builder: (fieldContext) => InkWell(
+          onTap: isSaving ? null : () => _pickDate(fieldContext),
+          borderRadius: BorderRadius.circular(AppSizer.sp8),
+          child: InputDecorator(
+            decoration: appInputDecoration(suffixIcon: const Icon(Icons.calendar_today_outlined)),
+            child: Text(DateFormat.yMMMd(locale).format(date), style: Theme.of(context).textTheme.labelLarge),
+          ),
         ),
-        child: Text(DateFormat.yMMMd(locale).format(date), style: Theme.of(context).textTheme.labelLarge),
       ),
     );
-    final typeField = DropdownButtonFormField<EntryType>(
-      initialValue: type,
-      decoration: appInputDecoration(label: l10n.entryTypeLabel),
-      items: [
-        for (final t in EntryType.userSelectable) DropdownMenuItem(value: t, child: Text(t.label(context))),
-      ],
-      onChanged: isSaving ? null : (t) => _vm.setType(t ?? EntryType.general),
+    final typeField = LabeledField(
+      l10n.entryTypeLabel,
+      isRequired: true,
+      child: DropdownButtonFormField<EntryType>(
+        initialValue: type,
+        decoration: appInputDecoration(),
+        style: Theme.of(context).textTheme.labelLarge,
+        items: [
+          for (final t in EntryType.userSelectable) DropdownMenuItem(value: t, child: Text(t.label(context))),
+        ],
+        onChanged: isSaving ? null : (t) => _vm.setType(t ?? EntryType.general),
+      ),
     );
-    final referenceField = TextField(
+    final referenceField = CustomTextFormField(
+      l10n.referenceLabel,
+      showOptional: true,
       controller: _reference,
+      focusNode: _referenceFocus,
+      nextFocusNode: _descriptionFocus,
       enabled: !isSaving,
-      decoration: appInputDecoration(label: l10n.referenceLabel),
+      autoCorrect: false,
+      textInputAction: TextInputAction.next,
       maxLength: 50,
       onChanged: _vm.setReference,
     );
-    final descriptionField = TextField(
+    final descriptionField = CustomTextFormField(
+      l10n.explanationLabel,
+      isRequired: true,
       controller: _description,
+      focusNode: _descriptionFocus,
       enabled: !isSaving,
-      decoration: appInputDecoration(label: l10n.explanationLabel, hint: l10n.explanationHint),
+      hintText: l10n.explanationHint,
       maxLength: 500,
       maxLines: 2,
       minLines: 1,
       textCapitalization: TextCapitalization.sentences,
+      marginBottom: 0,
       onChanged: _vm.setDescription,
     );
     final gap = SizedBox(width: AppSizer.sp12, height: AppSizer.sp12);

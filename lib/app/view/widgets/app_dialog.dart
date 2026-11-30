@@ -68,8 +68,10 @@ class AppDialog {
       actions: isAndroid
           ? [
               Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                // Wrap, not Row: long labels (or Malay) go to a second line
+                // instead of overflowing on narrow phones.
+                child: Wrap(
+                  alignment: WrapAlignment.center,
                   children: actions
                       .map((action) => Padding(
                             padding:

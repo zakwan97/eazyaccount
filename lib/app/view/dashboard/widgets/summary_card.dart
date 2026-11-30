@@ -12,6 +12,7 @@ class SummaryCard extends StatelessWidget {
     this.accentColor = CustomColors.iconPrimary,
     this.accentSurface = CustomColors.surfacePrimarySubdued,
     this.highlighted = false,
+    this.footnote,
     super.key,
   });
 
@@ -25,6 +26,9 @@ class SummaryCard extends StatelessWidget {
 
   /// Primary-filled card for the headline figure (balance).
   final bool highlighted;
+
+  /// Small line under the amount, e.g. yesterday's figure.
+  final String? footnote;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +92,11 @@ class SummaryCard extends StatelessWidget {
                 ),
               ),
             ),
+            if (footnote case final note?)
+              Padding(
+                padding: EdgeInsets.only(top: AppSizer.sp4),
+                child: Text(note, style: textTheme.labelMedium?.copyWith(color: labelColor)),
+              ),
           ],
         ),
       ),

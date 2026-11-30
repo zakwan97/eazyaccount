@@ -2,17 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../model/company/company_model.dart';
+import '../../model/journal/journal_entry_model.dart';
 import '../../model/network/error_model.dart';
 import '../../model/network/my_response.dart';
-import '../../model/journal/journal_entry_model.dart';
+import '../../repository/shop_repository.dart';
 import '../../utils/app_sizer.dart';
 import '../../utils/constant.dart';
+import '../../utils/money.dart';
 import '../../utils/responsive.dart';
+import '../../viewmodel/company/company_view_model.dart';
 import '../../viewmodel/dashboard/dashboard_view_model.dart';
 import '../base_stateful_page.dart';
-import 'widgets/summary_card.dart';
+import '../expense/expense_form_page.dart';
+import '../inventory/buy_stock_page.dart';
+import '../shop/owner_money_page.dart';
+import '../widgets/accounting_entry_panel.dart';
 import 'widgets/recent_entry_tile.dart';
+import 'widgets/summary_card.dart';
 
+/// Home: money on hand, today's and this month's figures in plain words,
+/// quick actions, and recent activity.
 class UserDashboardPage extends BaseStatefulPage {
   const UserDashboardPage({super.key});
 
@@ -38,19 +48,15 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
   ErrorModel? urgentError() => _urgentErrorObservable;
 
   @override
-  PreferredSizeWidget? appbar() =>
-      AppBar(title: Text(context.l10n.dashboardTitle));
+  PreferredSizeWidget? appbar() {
+    final shop = context.select<CompanyViewModel, String?>((vm) => vm.state.company?.name);
+    return AppBar(title: Text(shop ?? context.l10n.navHome));
+  }
 
   @override
   Widget body() {
-    _urgentErrorObservable = context.select<DashboardViewModel, ErrorModel>(
-      (vm) => vm.urgentError,
-    );
-    final response =
-        context.select<DashboardViewModel, MyResponse<dynamic, dynamic>>(
-      (vm) => vm.response,
-    );
-
+    _urgentErrorObservable = context.select<DashboardViewModel, ErrorModel>((vm) => vm.urgentError);
+    final response = context.select<DashboardViewModel, MyResponse<dynamic, dynamic>>((vm) => vm.response);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final vm = context.read<DashboardViewModel>();
@@ -62,18 +68,14 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
       }
     });
 
-    final isLoading = context.select<DashboardViewModel, bool>(
-      (vm) => vm.state.isLoading,
-    );
+    final isLoading = context.select<DashboardViewModel, bool>((vm) => vm.state.isLoading);
 
     return Stack(
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
             final size = WindowSize.fromWidth(constraints.maxWidth);
-            return size.isExpanded
-                ? _twoPaneLayout()
-                : _singleColumnLayout(size, constraints.maxWidth);
+            return size.isExpanded ? _twoPaneLayout() : _singleColumnLayout(size, constraints.maxWidth);
           },
         ),
         if (isLoading) buildLoadingIndicator(),
@@ -83,8 +85,22 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
 
   Future<void> _refresh() => context.read<DashboardViewModel>().load();
 
-  /// Phones and portrait tablets: one scrolling column, capped at
-  /// [Responsive.maxContentWidth] and centered.
+  Future<void> _ownerMoney(OwnerMoneyKind kind) async {
+    final saved = await OwnerMoneyPage.open(context, kind);
+    if (saved == true && mounted) await _refresh();
+  }
+
+  Future<void> _buyStock() async {
+    final saved = await BuyStockPage.open(context);
+    if (saved == true && mounted) await _refresh();
+  }
+
+  Future<void> _recordExpense() async {
+    final saved = await ExpenseFormPage.open(context);
+    if (saved == true && mounted) await _refresh();
+  }
+
+  /// Phones and portrait tablets: one scrolling column.
   Widget _singleColumnLayout(WindowSize size, double width) {
     final gutter = AppSizer.sp16;
     final sidePadding =
@@ -100,11 +116,10 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(sidePadding, AppSizer.sp24, sidePadding, AppSizer.sp8),
-            sliver: SliverToBoxAdapter(child: _recentHeader()),
+            sliver: SliverToBoxAdapter(child: _sectionTitle(context.l10n.recentEntriesTitle)),
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(sidePadding, 0, sidePadding, gutter),
-            // Same white card the two-pane layout uses, so rotating feels consistent.
             sliver: DecoratedSliver(
               decoration: BoxDecoration(
                 color: CustomColors.surfaceDefault,
@@ -122,7 +137,7 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
     );
   }
 
-  /// Landscape tablets: summary pane on the left, recent entries on the right.
+  /// Landscape tablets: figures on the left, recent activity on the right.
   Widget _twoPaneLayout() {
     final gutter = AppSizer.sp24;
     return Center(
@@ -134,7 +149,7 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
-                width: AppSizer.sp320,
+                width: AppSizer.sp320 + AppSizer.sp40,
                 child: SingleChildScrollView(child: _summary(WindowSize.expanded)),
               ),
               SizedBox(width: gutter),
@@ -147,13 +162,8 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
                         SliverPadding(
-                          padding: EdgeInsets.fromLTRB(
-                            AppSizer.sp16,
-                            AppSizer.sp16,
-                            AppSizer.sp16,
-                            AppSizer.sp8,
-                          ),
-                          sliver: SliverToBoxAdapter(child: _recentHeader()),
+                          padding: EdgeInsets.fromLTRB(AppSizer.sp16, AppSizer.sp16, AppSizer.sp16, AppSizer.sp8),
+                          sliver: SliverToBoxAdapter(child: _sectionTitle(context.l10n.recentEntriesTitle)),
                         ),
                         _recentList(),
                         SliverToBoxAdapter(child: SizedBox(height: AppSizer.sp8)),
@@ -169,176 +179,159 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
     );
   }
 
-  /// Profit and loss, then financial position. Compact: headline on top,
-  /// the other two side by side. Medium: three in a row. Expanded: stacked
-  /// in the side pane.
+  Widget _sectionTitle(String text) => Padding(
+        padding: EdgeInsets.only(bottom: AppSizer.sp8, left: AppSizer.sp4),
+        child: Text(text, style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+      );
+
+  /// Money now, today, this month, quick actions.
   Widget _summary(WindowSize size) => Consumer<DashboardViewModel>(
         builder: (context, vm, _) {
           final l10n = context.l10n;
           final state = vm.state;
+          final locale = Localizations.localeOf(context).toLanguageTag();
+          final role = context.select<CompanyViewModel, MemberRole>((c) => c.state.role);
           final spacing = AppSizer.sp12;
-          final isLoss = state.netIncome < 0;
+          String rm(int cents) => 'RM ${Money.format(cents, locale)}';
 
-          final netIncome = SummaryCard(
-            label: isLoss ? l10n.netLoss : l10n.netProfit,
-            amount: state.netIncome.abs(),
+          final cash = SummaryCard(
+            label: l10n.homeCashTitle,
+            amount: state.cashTotal,
             icon: Icons.account_balance_wallet_outlined,
             highlighted: true,
+            footnote: state.cashAccounts.isEmpty
+                ? null
+                : [for (final a in state.cashAccounts) '${a.name}: ${rm(a.balance)}'].join('\n'),
           );
-          final revenue = SummaryCard(
-            label: l10n.accountTypeRevenue,
-            amount: state.revenue,
-            icon: Icons.south_west_rounded,
+          final today = SummaryCard(
+            label: l10n.homeSalesToday,
+            amount: state.salesToday,
+            icon: Icons.point_of_sale,
             accentColor: CustomColors.iconSuccess,
             accentSurface: CustomColors.surfaceSuccessSubdued,
+            footnote: l10n.homeYesterday(rm(state.salesYesterday)),
           );
-          final expenses = SummaryCard(
-            label: l10n.accountTypeExpense,
-            amount: state.expenses,
-            icon: Icons.north_east_rounded,
-            accentColor: CustomColors.iconCritical,
-            accentSurface: CustomColors.surfaceCriticalSubdued,
-          );
-          final assets = SummaryCard(
-            label: l10n.accountTypeAsset,
-            amount: state.assets,
-            icon: Icons.inventory_2_outlined,
-          );
-          final liabilities = SummaryCard(
-            label: l10n.accountTypeLiability,
-            amount: state.liabilities,
-            icon: Icons.credit_card_outlined,
-            accentColor: CustomColors.iconWarning,
-            accentSurface: CustomColors.surfaceWarningSubdued,
-          );
-          final equity = SummaryCard(
-            label: l10n.accountTypeEquity,
-            amount: state.equity,
-            icon: Icons.person_outline,
-          );
+          final month = _monthCard(state, rm);
 
+          final buttons = [
+            if (role.can(Permission.expenses))
+              FilledButton.icon(
+                onPressed: _recordExpense,
+                icon: const Icon(Icons.receipt_long_outlined),
+                label: Text(l10n.actionRecordExpense),
+              ),
+            if (role.can(Permission.stock))
+              OutlinedButton.icon(
+                onPressed: _buyStock,
+                icon: const Icon(Icons.add_shopping_cart),
+                label: Text(l10n.actionBuyStock),
+              ),
+            if (role.can(Permission.books)) ...[
+              OutlinedButton.icon(
+                onPressed: () => _ownerMoney(OwnerMoneyKind.capitalIn),
+                icon: const Icon(Icons.south_west),
+                label: Text(l10n.actionOwnerIn),
+              ),
+              OutlinedButton.icon(
+                onPressed: () => _ownerMoney(OwnerMoneyKind.drawing),
+                icon: const Icon(Icons.north_east),
+                label: Text(l10n.actionOwnerOut),
+              ),
+            ],
+          ];
+          final actions = buttons.isEmpty ? null : Wrap(spacing: AppSizer.sp8, runSpacing: AppSizer.sp8, children: buttons);
+
+          final figures = switch (size) {
+            WindowSize.medium => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: cash),
+                  SizedBox(width: spacing),
+                  Expanded(child: Column(children: [today, SizedBox(height: spacing), month])),
+                ],
+              ),
+            _ => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [cash, SizedBox(height: spacing), today, SizedBox(height: spacing), month],
+              ),
+          };
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _sectionTitle(l10n.profitAndLossLabel),
-              _trio(size, netIncome, revenue, expenses, spacing),
-              SizedBox(height: AppSizer.sp20),
-              _sectionTitle(l10n.financialPositionLabel),
-              _trio(size, assets, liabilities, equity, spacing),
-              SizedBox(height: AppSizer.sp8),
-              _equationCheck(state),
+              if (state.lowStock.isNotEmpty) ...[
+                Card(
+                  color: CustomColors.surfaceCriticalSubdued,
+                  child: ListTile(
+                    leading: const Icon(Icons.warning_amber_rounded, color: CustomColors.textCritcal),
+                    title: Text(l10n.stockLowCount(state.lowStock.length)),
+                    subtitle: Text(state.lowStock.map((i) => i.name).join(', '), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+                SizedBox(height: spacing),
+              ],
+              figures,
+              if (actions != null) ...[
+                SizedBox(height: AppSizer.sp20),
+                _sectionTitle(l10n.homeQuickActions),
+                actions,
+              ],
             ],
           );
         },
       );
 
-  Widget _trio(WindowSize size, Widget first, Widget second, Widget third, double spacing) => switch (size) {
-        WindowSize.compact => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              first,
-              SizedBox(height: spacing),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: second),
-                    SizedBox(width: spacing),
-                    Expanded(child: third),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        WindowSize.medium => IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: first),
-                SizedBox(width: spacing),
-                Expanded(child: second),
-                SizedBox(width: spacing),
-                Expanded(child: third),
-              ],
+  Widget _monthCard(DashboardState state, String Function(int) rm) {
+    final l10n = context.l10n;
+    final textTheme = Theme.of(context).textTheme;
+    final m = state.month;
+    final profit = m?.profit ?? 0;
+    Widget line(String label, int cents, {bool bold = false, Color? color}) => Padding(
+          padding: EdgeInsets.symmetric(vertical: AppSizer.sp2),
+          child: Row(children: [
+            Expanded(child: Text(label, style: textTheme.labelMedium?.copyWith(fontWeight: bold ? FontWeight.w700 : null))),
+            Text(rm(cents),
+                style: textTheme.labelLarge?.copyWith(
+                  fontFamily: FontFamily.robotoMono.family,
+                  fontWeight: bold ? FontWeight.w700 : null,
+                  color: color,
+                )),
+          ]),
+        );
+    return Card(
+      child: Padding(
+        padding: EdgeInsets.all(AppSizer.sp16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.homeThisMonth, style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500)),
+            SizedBox(height: AppSizer.sp8),
+            line(l10n.homeMonthSales, (m?.netSales ?? 0) + (m?.otherIncome ?? 0)),
+            line(l10n.homeMonthCosts, (m?.costOfSales ?? 0) + (m?.expenses ?? 0)),
+            const Divider(),
+            line(
+              profit >= 0 ? l10n.homeMonthProfit : l10n.homeMonthLoss,
+              profit.abs(),
+              bold: true,
+              color: profit >= 0 ? CustomColors.textSuccess : CustomColors.textCritcal,
             ),
-          ),
-        WindowSize.expanded => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [first, SizedBox(height: spacing), second, SizedBox(height: spacing), third],
-          ),
-      };
-
-  Widget _sectionTitle(String text) => Padding(
-        padding: EdgeInsets.only(bottom: AppSizer.sp8, left: AppSizer.sp2),
-        child: Text(
-          text,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: CustomColors.textSecondary,
-              ),
+            SizedBox(height: AppSizer.sp4),
+            Text(l10n.homeProfitNote, style: textTheme.labelSmall?.copyWith(color: CustomColors.textSecondary)),
+          ],
         ),
-      );
-
-  /// Teaching aid: the accounting equation, checked against the ledger.
-  Widget _equationCheck(DashboardState state) {
-    final holds = state.equationHolds;
-    return Row(
-      children: [
-        Icon(
-          holds ? Icons.check_circle : Icons.error_outline,
-          size: AppSizer.sp16,
-          color: holds ? CustomColors.iconSuccess : CustomColors.iconCritical,
-        ),
-        SizedBox(width: AppSizer.sp6),
-        Expanded(
-          child: Text(
-            context.l10n.accountingEquation,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: holds ? CustomColors.textSuccessNew : CustomColors.textCritcal,
-                ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _recentHeader() => Consumer<DashboardViewModel>(
-        builder: (context, vm, _) {
-          final l10n = context.l10n;
-          final textTheme = Theme.of(context).textTheme;
-          final lastUpdated = vm.state.lastUpdated;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.recentEntriesTitle,
-                style: textTheme.titleSmall?.copyWith(color: CustomColors.textDefault),
-              ),
-              if (lastUpdated != null) ...[
-                SizedBox(height: AppSizer.sp2),
-                Text(
-                  l10n.lastUpdated(lastUpdated),
-                  style: textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary),
-                ),
-              ],
-            ],
-          );
-        },
-      );
-
-  /// Hot path: rebuild only when the list instance changes. State is
-  /// immutable, so a new list means new data.
-  Widget _recentList() => Selector<DashboardViewModel, (List<JournalEntryModel>, bool)>(
-        selector: (_, vm) => (vm.state.recentEntries, vm.state.lastUpdated != null),
-        shouldRebuild: (prev, next) => !identical(prev.$1, next.$1) || prev.$2 != next.$2,
-        builder: (context, data, _) {
-          final (entries, loaded) = data;
+  Widget _recentList() => Selector<DashboardViewModel, List<JournalEntryModel>>(
+        selector: (_, vm) => vm.state.recentEntries,
+        builder: (context, entries, _) {
           if (entries.isEmpty) {
             return SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.all(AppSizer.sp16),
+                padding: EdgeInsets.all(AppSizer.sp24),
                 child: Text(
-                  loaded ? context.l10n.noPostedEntries : '',
+                  context.l10n.noPostedEntries,
+                  textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary),
                 ),
               ),
@@ -347,8 +340,32 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
           return SliverList.separated(
             itemCount: entries.length,
             separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder: (_, i) => RecentEntryTile(key: ValueKey(entries[i].id), entry: entries[i]),
+            itemBuilder: (context, i) => RecentEntryTile(entry: entries[i], onTap: () => _showEntry(entries[i])),
           );
         },
+      );
+
+  /// What an activity recorded, with its accounting entry opened.
+  void _showEntry(JournalEntryModel entry) => showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        builder: (sheetContext) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(AppSizer.sp16, 0, AppSizer.sp16, AppSizer.sp16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                RecentEntryTile(entry: entry),
+                AccountingEntryPanel(
+                  initiallyExpanded: true,
+                  lines: [
+                    for (final l in entry.lines) (account: l.accountName, debit: l.debit, credit: l.credit),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       );
 }
