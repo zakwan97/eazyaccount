@@ -49,14 +49,18 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
 
   @override
   PreferredSizeWidget? appbar() {
-    final shop = context.select<CompanyViewModel, String?>((vm) => vm.state.company?.name);
+    final shop = context
+        .select<CompanyViewModel, String?>((vm) => vm.state.company?.name);
     return AppBar(title: Text(shop ?? context.l10n.navHome));
   }
 
   @override
   Widget body() {
-    _urgentErrorObservable = context.select<DashboardViewModel, ErrorModel>((vm) => vm.urgentError);
-    final response = context.select<DashboardViewModel, MyResponse<dynamic, dynamic>>((vm) => vm.response);
+    _urgentErrorObservable =
+        context.select<DashboardViewModel, ErrorModel>((vm) => vm.urgentError);
+    final response =
+        context.select<DashboardViewModel, MyResponse<dynamic, dynamic>>(
+            (vm) => vm.response);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final vm = context.read<DashboardViewModel>();
@@ -68,14 +72,17 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
       }
     });
 
-    final isLoading = context.select<DashboardViewModel, bool>((vm) => vm.state.isLoading);
+    final isLoading =
+        context.select<DashboardViewModel, bool>((vm) => vm.state.isLoading);
 
     return Stack(
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
             final size = WindowSize.fromWidth(constraints.maxWidth);
-            return size.isExpanded ? _twoPaneLayout() : _singleColumnLayout(size, constraints.maxWidth);
+            return size.isExpanded
+                ? _twoPaneLayout()
+                : _singleColumnLayout(size, constraints.maxWidth);
           },
         ),
         if (isLoading) buildLoadingIndicator(),
@@ -103,8 +110,9 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
   /// Phones and portrait tablets: one scrolling column.
   Widget _singleColumnLayout(WindowSize size, double width) {
     final gutter = AppSizer.sp16;
-    final sidePadding =
-        width > Responsive.maxContentWidth + gutter * 2 ? (width - Responsive.maxContentWidth) / 2 : gutter;
+    final sidePadding = width > Responsive.maxContentWidth + gutter * 2
+        ? (width - Responsive.maxContentWidth) / 2
+        : gutter;
     return RefreshIndicator(
       onRefresh: _refresh,
       child: CustomScrollView(
@@ -115,8 +123,10 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
             sliver: SliverToBoxAdapter(child: _summary(size)),
           ),
           SliverPadding(
-            padding: EdgeInsets.fromLTRB(sidePadding, AppSizer.sp24, sidePadding, AppSizer.sp8),
-            sliver: SliverToBoxAdapter(child: _sectionTitle(context.l10n.recentEntriesTitle)),
+            padding: EdgeInsets.fromLTRB(
+                sidePadding, AppSizer.sp24, sidePadding, AppSizer.sp8),
+            sliver: SliverToBoxAdapter(
+                child: _sectionTitle(context.l10n.recentEntriesTitle)),
           ),
           SliverPadding(
             padding: EdgeInsets.fromLTRB(sidePadding, 0, sidePadding, gutter),
@@ -150,7 +160,8 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
             children: [
               SizedBox(
                 width: AppSizer.sp320 + AppSizer.sp40,
-                child: SingleChildScrollView(child: _summary(WindowSize.expanded)),
+                child:
+                    SingleChildScrollView(child: _summary(WindowSize.expanded)),
               ),
               SizedBox(width: gutter),
               Expanded(
@@ -162,11 +173,15 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       slivers: [
                         SliverPadding(
-                          padding: EdgeInsets.fromLTRB(AppSizer.sp16, AppSizer.sp16, AppSizer.sp16, AppSizer.sp8),
-                          sliver: SliverToBoxAdapter(child: _sectionTitle(context.l10n.recentEntriesTitle)),
+                          padding: EdgeInsets.fromLTRB(AppSizer.sp16,
+                              AppSizer.sp16, AppSizer.sp16, AppSizer.sp8),
+                          sliver: SliverToBoxAdapter(
+                              child: _sectionTitle(
+                                  context.l10n.recentEntriesTitle)),
                         ),
                         _recentList(),
-                        SliverToBoxAdapter(child: SizedBox(height: AppSizer.sp8)),
+                        SliverToBoxAdapter(
+                            child: SizedBox(height: AppSizer.sp8)),
                       ],
                     ),
                   ),
@@ -181,7 +196,11 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
 
   Widget _sectionTitle(String text) => Padding(
         padding: EdgeInsets.only(bottom: AppSizer.sp8, left: AppSizer.sp4),
-        child: Text(text, style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+        child: Text(text,
+            style: Theme.of(context)
+                .textTheme
+                .labelLarge
+                ?.copyWith(fontWeight: FontWeight.w700)),
       );
 
   /// Money now, today, this month, quick actions.
@@ -190,9 +209,11 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
           final l10n = context.l10n;
           final state = vm.state;
           final locale = Localizations.localeOf(context).toLanguageTag();
-          final role = context.select<CompanyViewModel, MemberRole>((c) => c.state.role);
+          final role =
+              context.select<CompanyViewModel, MemberRole>((c) => c.state.role);
           final spacing = AppSizer.sp12;
           String rm(int cents) => 'RM ${Money.format(cents, locale)}';
+          final theme = Theme.of(context);
 
           final cash = SummaryCard(
             label: l10n.homeCashTitle,
@@ -201,7 +222,10 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
             highlighted: true,
             footnote: state.cashAccounts.isEmpty
                 ? null
-                : [for (final a in state.cashAccounts) '${a.name}: ${rm(a.balance)}'].join('\n'),
+                : [
+                    for (final a in state.cashAccounts)
+                      '${a.name}: ${rm(a.balance)}'
+                  ].join('\n'),
           );
           final today = SummaryCard(
             label: l10n.homeSalesToday,
@@ -213,33 +237,63 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
           );
           final month = _monthCard(state, rm);
 
+          // One shape for every quick action; primary colour throughout.
+          final actionShape = RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSizer.sp8),
+          );
+          final actionPadding = EdgeInsets.symmetric(
+            horizontal: AppSizer.sp16,
+            vertical: AppSizer.sp12,
+          );
+          final filledStyle = FilledButton.styleFrom(
+            backgroundColor: CustomColors.primaryColor,
+            foregroundColor: Colors.white,
+            shape: actionShape,
+            padding: actionPadding,
+          );
+          final outlinedStyle = OutlinedButton.styleFrom(
+            foregroundColor: CustomColors.primaryColor,
+            side: const BorderSide(color: CustomColors.primaryColor),
+            shape: actionShape,
+            padding: actionPadding,
+          );
+
           final buttons = [
             if (role.can(Permission.expenses))
               FilledButton.icon(
+                style: filledStyle,
                 onPressed: _recordExpense,
                 icon: const Icon(Icons.receipt_long_outlined),
                 label: Text(l10n.actionRecordExpense),
               ),
             if (role.can(Permission.stock))
               OutlinedButton.icon(
+                style: outlinedStyle,
                 onPressed: _buyStock,
                 icon: const Icon(Icons.add_shopping_cart),
                 label: Text(l10n.actionBuyStock),
               ),
             if (role.can(Permission.books)) ...[
               OutlinedButton.icon(
+                style: outlinedStyle,
                 onPressed: () => _ownerMoney(OwnerMoneyKind.capitalIn),
                 icon: const Icon(Icons.south_west),
                 label: Text(l10n.actionOwnerIn),
               ),
               OutlinedButton.icon(
+                style: outlinedStyle,
                 onPressed: () => _ownerMoney(OwnerMoneyKind.drawing),
                 icon: const Icon(Icons.north_east),
                 label: Text(l10n.actionOwnerOut),
               ),
             ],
           ];
-          final actions = buttons.isEmpty ? null : Wrap(spacing: AppSizer.sp8, runSpacing: AppSizer.sp8, children: buttons);
+          final actions = buttons.isEmpty
+              ? null
+              : Wrap(
+                  spacing: AppSizer.sp8,
+                  runSpacing: AppSizer.sp8,
+                  children: buttons);
 
           final figures = switch (size) {
             WindowSize.medium => Row(
@@ -247,12 +301,20 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
                 children: [
                   Expanded(child: cash),
                   SizedBox(width: spacing),
-                  Expanded(child: Column(children: [today, SizedBox(height: spacing), month])),
+                  Expanded(
+                      child: Column(
+                          children: [today, SizedBox(height: spacing), month])),
                 ],
               ),
             _ => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [cash, SizedBox(height: spacing), today, SizedBox(height: spacing), month],
+                children: [
+                  cash,
+                  SizedBox(height: spacing),
+                  today,
+                  SizedBox(height: spacing),
+                  month
+                ],
               ),
           };
           return Column(
@@ -262,9 +324,29 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
                 Card(
                   color: CustomColors.surfaceCriticalSubdued,
                   child: ListTile(
-                    leading: const Icon(Icons.warning_amber_rounded, color: CustomColors.textCritcal),
-                    title: Text(l10n.stockLowCount(state.lowStock.length)),
-                    subtitle: Text(state.lowStock.map((i) => i.name).join(', '), maxLines: 2, overflow: TextOverflow.ellipsis),
+                    titleAlignment: ListTileTitleAlignment.center,
+                    leading: const Icon(Icons.warning_amber_rounded,
+                        color: CustomColors.textCritcal),
+                    title: Text(
+                      l10n.stockLowCount(
+                        state.lowStock.length,
+                      ),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontSize: AppSizer.sp18,
+                        color: CustomColors.textDefault,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      state.lowStock.map((i) => i.name).join(', '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontSize: AppSizer.sp14,
+                        color: CustomColors.textDefault,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
                   ),
                 ),
                 SizedBox(height: spacing),
@@ -285,10 +367,14 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
     final textTheme = Theme.of(context).textTheme;
     final m = state.month;
     final profit = m?.profit ?? 0;
-    Widget line(String label, int cents, {bool bold = false, Color? color}) => Padding(
+    Widget line(String label, int cents, {bool bold = false, Color? color}) =>
+        Padding(
           padding: EdgeInsets.symmetric(vertical: AppSizer.sp2),
           child: Row(children: [
-            Expanded(child: Text(label, style: textTheme.labelMedium?.copyWith(fontWeight: bold ? FontWeight.w700 : null))),
+            Expanded(
+                child: Text(label,
+                    style: textTheme.labelMedium
+                        ?.copyWith(fontWeight: bold ? FontWeight.w700 : null))),
             Text(rm(cents),
                 style: textTheme.labelLarge?.copyWith(
                   fontFamily: FontFamily.robotoMono.family,
@@ -303,19 +389,27 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.homeThisMonth, style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w500)),
+            Text(l10n.homeThisMonth,
+                style: textTheme.labelLarge
+                    ?.copyWith(fontWeight: FontWeight.w500)),
             SizedBox(height: AppSizer.sp8),
-            line(l10n.homeMonthSales, (m?.netSales ?? 0) + (m?.otherIncome ?? 0)),
-            line(l10n.homeMonthCosts, (m?.costOfSales ?? 0) + (m?.expenses ?? 0)),
+            line(l10n.homeMonthSales,
+                (m?.netSales ?? 0) + (m?.otherIncome ?? 0)),
+            line(l10n.homeMonthCosts,
+                (m?.costOfSales ?? 0) + (m?.expenses ?? 0)),
             const Divider(),
             line(
               profit >= 0 ? l10n.homeMonthProfit : l10n.homeMonthLoss,
               profit.abs(),
               bold: true,
-              color: profit >= 0 ? CustomColors.textSuccess : CustomColors.textCritcal,
+              color: profit >= 0
+                  ? CustomColors.textSuccess
+                  : CustomColors.textCritcal,
             ),
             SizedBox(height: AppSizer.sp4),
-            Text(l10n.homeProfitNote, style: textTheme.labelSmall?.copyWith(color: CustomColors.textSecondary)),
+            Text(l10n.homeProfitNote,
+                style: textTheme.labelSmall
+                    ?.copyWith(color: CustomColors.textSecondary)),
           ],
         ),
       ),
@@ -332,7 +426,10 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
                 child: Text(
                   context.l10n.noPostedEntries,
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary),
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelMedium
+                      ?.copyWith(color: CustomColors.textSecondary),
                 ),
               ),
             );
@@ -340,7 +437,8 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
           return SliverList.separated(
             itemCount: entries.length,
             separatorBuilder: (_, __) => const Divider(height: 1),
-            itemBuilder: (context, i) => RecentEntryTile(entry: entries[i], onTap: () => _showEntry(entries[i])),
+            itemBuilder: (context, i) => RecentEntryTile(
+                entry: entries[i], onTap: () => _showEntry(entries[i])),
           );
         },
       );
@@ -351,7 +449,8 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
         showDragHandle: true,
         builder: (sheetContext) => SafeArea(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(AppSizer.sp16, 0, AppSizer.sp16, AppSizer.sp16),
+            padding: EdgeInsets.fromLTRB(
+                AppSizer.sp16, 0, AppSizer.sp16, AppSizer.sp16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -360,7 +459,12 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
                 AccountingEntryPanel(
                   initiallyExpanded: true,
                   lines: [
-                    for (final l in entry.lines) (account: l.accountName, debit: l.debit, credit: l.credit),
+                    for (final l in entry.lines)
+                      (
+                        account: l.accountName,
+                        debit: l.debit,
+                        credit: l.credit
+                      ),
                   ],
                 ),
               ],

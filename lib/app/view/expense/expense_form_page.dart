@@ -20,6 +20,7 @@ import '../widgets/custom_text_form_field.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/money_field.dart';
 import 'widgets/expense_labels.dart';
+import '../widgets/app_choice_chip.dart';
 
 /// Record an expense in plain words: how much, what for, paid from where
 /// (or not paid yet), when, to whom, and a receipt photo. Pops `true` once
@@ -143,7 +144,7 @@ class _ExpenseFormPageState extends BaseStatefulState<ExpenseFormPage> {
                         runSpacing: AppSizer.sp8,
                         children: [
                           for (final c in state.categories)
-                            ChoiceChip(
+                            AppChoiceChip(
                               avatar: Icon(c.iconData, size: AppSizer.sp18),
                               label: Text(c.label(context)),
                               selected: c.id == state.categoryId,
@@ -163,12 +164,12 @@ class _ExpenseFormPageState extends BaseStatefulState<ExpenseFormPage> {
                             runSpacing: AppSizer.sp8,
                             children: [
                               for (final a in state.cashAccounts)
-                                ChoiceChip(
+                                AppChoiceChip(
                                   label: Text(a.name),
                                   selected: !state.notPaidYet && a.id == state.paidFromId,
                                   onSelected: busy ? null : (_) => vm.setPaidFrom(a.id),
                                 ),
-                              ChoiceChip(
+                              AppChoiceChip(
                                 avatar: Icon(Icons.schedule, size: AppSizer.sp18),
                                 label: Text(l10n.expenseNotPaidYet),
                                 selected: state.notPaidYet,

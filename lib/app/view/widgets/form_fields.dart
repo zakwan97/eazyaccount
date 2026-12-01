@@ -33,12 +33,6 @@ TextStyle? chipLabelStyle(BuildContext context, {required bool selected}) =>
           fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
         );
 
-TextStyle? chipLabelStyle2(BuildContext context, {required bool selected}) =>
-    Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: CustomColors.textDefault,
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-        );
-
 /// A [FieldLabel] above [child], matching `CustomTextFormField`'s layout.
 class LabeledField extends StatelessWidget {
   const LabeledField(

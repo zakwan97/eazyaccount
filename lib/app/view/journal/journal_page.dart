@@ -14,12 +14,12 @@ import '../../viewmodel/journal/journal_view_model.dart';
 import '../base_stateful_page.dart';
 import '../widgets/app_date_picker.dart';
 import '../widgets/app_dialog.dart';
-import '../widgets/form_fields.dart';
 import 'journal_entry_form_page.dart';
 import 'widgets/entry_labels.dart';
 import 'widgets/journal_entry_card.dart';
 import '../reports/widgets/export_pdf_button.dart';
 import '../../utils/report_pdf.dart';
+import '../widgets/app_choice_chip.dart';
 
 class JournalPage extends BaseStatefulPage {
   const JournalPage({super.key});
@@ -237,11 +237,9 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
         spacing: AppSizer.sp8,
         children: [
           for (final f in JournalFilter.values)
-            ChoiceChip(
-              label: Text(f.label(context),
-                  style: chipLabelStyle2(context, selected: f == filter)),
+            AppChoiceChip(
+              label: Text(f.label(context)),
               selected: f == filter,
-              selectedColor: CustomColors.surfacePrimaryDefault,
               onSelected: (_) => context.read<JournalViewModel>().setFilter(f),
             ),
         ],

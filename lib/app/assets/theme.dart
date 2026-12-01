@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:upsi_accounting/app/utils/app_sizer.dart';
 import 'package:upsi_accounting/app/utils/constant.dart';
@@ -27,6 +28,10 @@ class AppTheme {
   static ThemeData defaultTheme = ThemeData(
     useMaterial3: false,
     scaffoldBackgroundColor: CustomColors.baseBackground,
+    // Every automatic AppBar back button uses the iOS chevron, on all platforms.
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (context) => const Icon(CupertinoIcons.back),
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: CustomColors.primaryColor,
       elevation: 0,
@@ -74,6 +79,16 @@ class AppTheme {
         fontSize: AppSizer.sp16,
         fontWeight: FontWeight.w400,
         color: CustomColors.baseText,
+      ),
+    ),
+    // Primary-filled buttons (e.g. Charge, Record expense) everywhere.
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: CustomColors.primaryColor,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppSizer.sp8),
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(

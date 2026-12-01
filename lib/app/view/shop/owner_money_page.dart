@@ -17,6 +17,7 @@ import '../widgets/accounting_entry_panel.dart';
 import '../widgets/custom_text_form_field.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/money_field.dart';
+import '../widgets/app_choice_chip.dart';
 
 /// "Owner put money in" / "Owner took money out": amount, which cash or bank
 /// account, date and note. Pops `true` once saved.
@@ -151,7 +152,7 @@ class _OwnerMoneyPageState extends BaseStatefulState<OwnerMoneyPage> {
                         runSpacing: AppSizer.sp8,
                         children: [
                           for (final a in state.cashAccounts)
-                            ChoiceChip(
+                            AppChoiceChip(
                               label: Text(a.name),
                               selected: a.id == state.cashAccountId,
                               onSelected: state.isSaving ? null : (_) => vm.setCashAccount(a.id),

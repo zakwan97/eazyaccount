@@ -15,6 +15,7 @@ import '../shop/widgets/shop_labels.dart';
 import '../widgets/accounting_entry_panel.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/money_field.dart';
+import '../widgets/app_choice_chip.dart';
 
 /// The order and its payment: change quantities, discount, pay with one
 /// method or split, cash given and change. Completing records the sale,
@@ -173,7 +174,7 @@ class _CheckoutPageState extends BaseStatefulState<CheckoutPage> {
                     runSpacing: AppSizer.sp8,
                     children: [
                       for (final m in state.methods)
-                        ChoiceChip(
+                        AppChoiceChip(
                           avatar: Icon(m.kind.icon, size: AppSizer.sp18),
                           label: Text(m.kind.label(context)),
                           selected: state.payments.length == 1 && state.payments.single.method.id == m.id,

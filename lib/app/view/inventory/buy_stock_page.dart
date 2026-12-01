@@ -17,6 +17,7 @@ import '../widgets/custom_text_form_field.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/money_field.dart';
 import 'widgets/inventory_widgets.dart';
+import '../widgets/app_choice_chip.dart';
 
 /// Buy stock: pick items, enter how much and what each cost, paid now or
 /// owed to the supplier. Pops `true` once saved.
@@ -182,12 +183,12 @@ class _BuyStockPageState extends BaseStatefulState<BuyStockPage> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Wrap(spacing: AppSizer.sp8, runSpacing: AppSizer.sp8, children: [
                           for (final a in state.cashAccounts)
-                            ChoiceChip(
+                            AppChoiceChip(
                               label: Text(a.name),
                               selected: !state.onCredit && a.id == state.paidFromId,
                               onSelected: busy ? null : (_) => vm.setPaidFrom(a.id),
                             ),
-                          ChoiceChip(
+                          AppChoiceChip(
                             avatar: Icon(Icons.schedule, size: AppSizer.sp18),
                             label: Text(l10n.owedToSupplier),
                             selected: state.onCredit,

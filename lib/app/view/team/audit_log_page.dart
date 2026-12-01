@@ -53,10 +53,19 @@ class _AuditLogPageState extends BaseStatefulState<AuditLogPage> {
   IconData _icon(String action) => switch (action) {
         'sale_voided' || 'sale_refunded' => Icons.point_of_sale,
         'expense_voided' || 'expense_paid' => Icons.receipt_long_outlined,
-        'price_changed' || 'product_added' || 'product_deactivated' => Icons.sell_outlined,
-        'stock_waste' || 'stock_count' || 'stock_opening' => Icons.inventory_2_outlined,
+        'price_changed' ||
+        'product_added' ||
+        'product_deactivated' =>
+          Icons.sell_outlined,
+        'stock_waste' ||
+        'stock_count' ||
+        'stock_opening' =>
+          Icons.inventory_2_outlined,
         'entry_reversed' || 'year_closed' => Icons.menu_book_outlined,
-        'member_joined' || 'role_changed' || 'member_removed' => Icons.people_outline,
+        'member_joined' ||
+        'role_changed' ||
+        'member_removed' =>
+          Icons.people_outline,
         _ => Icons.history,
       };
 
@@ -66,7 +75,8 @@ class _AuditLogPageState extends BaseStatefulState<AuditLogPage> {
     final locale = Localizations.localeOf(context).toLanguageTag();
     String rm(Object? v) => 'RM ${Money.format(Money.fromJson(v), locale)}';
     final parts = <String>[
-      if (d['old_price'] != null) '${rm(d['old_price'])} → ${rm(d['new_price'])}',
+      if (d['old_price'] != null)
+        '${rm(d['old_price'])} → ${rm(d['new_price'])}',
       if (d['total'] != null) rm(d['total']),
       if (d['amount'] != null) rm(d['amount']),
       if (d['value'] != null) rm(d['value']),
@@ -77,8 +87,11 @@ class _AuditLogPageState extends BaseStatefulState<AuditLogPage> {
 
   @override
   Widget body() {
-    _urgentErrorObservable = context.select<AuditLogViewModel, ErrorModel>((vm) => vm.urgentError);
-    final response = context.select<AuditLogViewModel, MyResponse<dynamic, dynamic>>((vm) => vm.response);
+    _urgentErrorObservable =
+        context.select<AuditLogViewModel, ErrorModel>((vm) => vm.urgentError);
+    final response =
+        context.select<AuditLogViewModel, MyResponse<dynamic, dynamic>>(
+            (vm) => vm.response);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || response.status != ResponseStatus.ERROR) return;
       showErrorAlertDialog<void>(response: response);
@@ -104,7 +117,8 @@ class _AuditLogPageState extends BaseStatefulState<AuditLogPage> {
                         padding: EdgeInsets.all(AppSizer.sp24),
                         child: Text(l10n.auditEmpty,
                             textAlign: TextAlign.center,
-                            style: textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary)),
+                            style: textTheme.labelMedium
+                                ?.copyWith(color: CustomColors.textSecondary)),
                       )
                     : Card(
                         clipBehavior: Clip.antiAlias,
@@ -112,13 +126,39 @@ class _AuditLogPageState extends BaseStatefulState<AuditLogPage> {
                           for (final (i, e) in vm.entries.indexed) ...[
                             if (i > 0) const Divider(height: 1),
                             ListTile(
-                              leading: Icon(_icon(e.action), color: CustomColors.iconPrimary),
-                              title: Text('${l10n.auditAction(e.action)}: ${e.summary}'),
-                              subtitle: Text([
-                                if (_detail(e) case final d?) d,
-                                DateFormat.yMMMd(locale).add_jm().format(e.at),
-                                if (e.actorEmail case final who?) l10n.auditBy(who),
-                              ].join('\n')),
+                              leading: Icon(_icon(e.action),
+                                  color: CustomColors.iconPrimary),
+                              title: Text(
+                                '${l10n.auditAction(e.action)}: ${e.summary}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      fontSize: AppSizer.sp18,
+                                      fontWeight: FontWeight.w700,
+                                      color: CustomColors.textDefault,
+                                    ),
+                              ),
+                              subtitle: Text(
+                                [
+                                  if (_detail(e) case final d?) d,
+                                  DateFormat.yMMMd(locale)
+                                      .add_jm()
+                                      .format(e.at),
+                                  if (e.actorEmail case final who?)
+                                    l10n.auditBy(
+                                      who,
+                                    ),
+                                ].join('\n'),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      fontSize: AppSizer.sp14,
+                                      fontWeight: FontWeight.w400,
+                                      color: CustomColors.textSecondary,
+                                    ),
+                              ),
                               isThreeLine: _detail(e) != null,
                             ),
                           ],

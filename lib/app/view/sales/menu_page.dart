@@ -67,7 +67,8 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
         ],
       );
 
-  bool get _canEdit => context.read<CompanyViewModel>().state.can(Permission.menu);
+  bool get _canEdit =>
+      context.read<CompanyViewModel>().state.can(Permission.menu);
 
   @override
   Widget? floatingActionButton() => _canEdit
@@ -80,7 +81,8 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
         )
       : null;
 
-  Future<void> _editProduct(ProductModel? existing, {String? categoryId}) async {
+  Future<void> _editProduct(ProductModel? existing,
+      {String? categoryId}) async {
     final vm = context.read<ProductsViewModel>();
     final l10n = context.l10n;
     final categories = vm.state.categories;
@@ -98,7 +100,14 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
         initial: [nameText],
         builder: (dialogContext, controllers) => StatefulBuilder(
           builder: (dialogContext, setLocal) => AlertDialog(
-            title: Text(existing == null ? l10n.addProductTitle : l10n.editProductTitle),
+            title: Text(
+              existing == null ? l10n.addProductTitle : l10n.editProductTitle,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: AppSizer.sp18,
+                    fontWeight: FontWeight.w700,
+                    color: CustomColors.textDefault,
+                  ),
+            ),
             content: ConstrainedBox(
               constraints: const BoxConstraints(minWidth: 300, maxWidth: 440),
               child: SingleChildScrollView(
@@ -111,7 +120,10 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
                       if (error != null)
                         Padding(
                           padding: EdgeInsets.only(bottom: AppSizer.sp12),
-                          child: Text(error!, style: const TextStyle(color: CustomColors.textCritcal)),
+                          child: Text(error!,
+                              style: const TextStyle(
+                                color: CustomColors.textCritcal,
+                              )),
                         ),
                       CustomTextFormField(
                         l10n.productNameLabel,
@@ -135,9 +147,12 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
                           isExpanded: true,
                           decoration: appInputDecoration(),
                           items: [
-                            for (final c in categories) DropdownMenuItem(value: c.id, child: Text(c.label(context))),
+                            for (final c in categories)
+                              DropdownMenuItem(
+                                  value: c.id, child: Text(c.label(context))),
                           ],
-                          onChanged: (v) => setLocal(() => category = v ?? category),
+                          onChanged: (v) =>
+                              setLocal(() => category = v ?? category),
                         ),
                       ),
                       if (existing != null)
@@ -145,7 +160,17 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
                           contentPadding: EdgeInsets.zero,
                           value: isActive,
                           activeThumbColor: CustomColors.actionPrimaryDefault,
-                          title: Text(l10n.activeLabel),
+                          title: Text(
+                            l10n.activeLabel,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(
+                                  fontSize: AppSizer.sp16,
+                                  fontWeight: FontWeight.w700,
+                                  color: CustomColors.textDefault,
+                                ),
+                          ),
                           onChanged: (v) => setLocal(() => isActive = v),
                         ),
                     ],
@@ -154,7 +179,17 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.actionCancel)),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(
+                  l10n.actionCancel,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: AppSizer.sp16,
+                        fontWeight: FontWeight.w400,
+                        color: CustomColors.primaryColor,
+                      ),
+                ),
+              ),
               TextButton(
                 onPressed: () async {
                   if (!(key.currentState?.validate() ?? false)) return;
@@ -172,7 +207,14 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
                     setLocal(() => error = errorMessageOf(res.error));
                   }
                 },
-                child: Text(l10n.actionSave),
+                child: Text(
+                  l10n.actionSave,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: AppSizer.sp16,
+                        fontWeight: FontWeight.w400,
+                        color: CustomColors.primaryColor,
+                      ),
+                ),
               ),
             ],
           ),
@@ -193,11 +235,20 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
         initial: [nameText],
         builder: (dialogContext, controllers) => StatefulBuilder(
           builder: (dialogContext, setLocal) => AlertDialog(
-            title: Text(l10n.addMenuCategoryTitle),
+            title: Text(
+              l10n.addMenuCategoryTitle,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    fontSize: AppSizer.sp18,
+                    color: CustomColors.textDefault,
+                    fontWeight: FontWeight.w700,
+                  ),
+            ),
             content: Form(
               key: key,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                if (error != null) Text(error!, style: const TextStyle(color: CustomColors.textCritcal)),
+                if (error != null)
+                  Text(error!,
+                      style: const TextStyle(color: CustomColors.textCritcal)),
                 CustomTextFormField(
                   l10n.categoryNameLabel,
                   isRequired: true,
@@ -210,11 +261,22 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
               ]),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.actionCancel)),
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(
+                  l10n.actionCancel,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: AppSizer.sp16,
+                        fontWeight: FontWeight.w500,
+                        color: CustomColors.primaryColor,
+                      ),
+                ),
+              ),
               TextButton(
                 onPressed: () async {
                   if (!(key.currentState?.validate() ?? false)) return;
-                  final res = await vm.saveCategory(existing: existing, name: controllers[0].text);
+                  final res = await vm.saveCategory(
+                      existing: existing, name: controllers[0].text);
                   if (!dialogContext.mounted) return;
                   if (res.isComplete) {
                     Navigator.of(dialogContext).pop();
@@ -222,7 +284,14 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
                     setLocal(() => error = errorMessageOf(res.error));
                   }
                 },
-                child: Text(l10n.actionSave),
+                child: Text(
+                  l10n.actionSave,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: AppSizer.sp16,
+                        fontWeight: FontWeight.w500,
+                        color: CustomColors.primaryColor,
+                      ),
+                ),
               ),
             ],
           ),
@@ -233,8 +302,11 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
 
   @override
   Widget body() {
-    _urgentErrorObservable = context.select<ProductsViewModel, ErrorModel>((vm) => vm.urgentError);
-    final response = context.select<ProductsViewModel, MyResponse<dynamic, dynamic>>((vm) => vm.response);
+    _urgentErrorObservable =
+        context.select<ProductsViewModel, ErrorModel>((vm) => vm.urgentError);
+    final response =
+        context.select<ProductsViewModel, MyResponse<dynamic, dynamic>>(
+            (vm) => vm.response);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || response.status != ResponseStatus.ERROR) return;
       showErrorAlertDialog<void>(response: response);
@@ -249,7 +321,8 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
     return Stack(
       children: [
         ListView(
-          padding: EdgeInsets.fromLTRB(AppSizer.sp16, AppSizer.sp8, AppSizer.sp16, AppSizer.sp96),
+          padding: EdgeInsets.fromLTRB(
+              AppSizer.sp16, AppSizer.sp8, AppSizer.sp16, AppSizer.sp96),
           children: [
             for (final c in state.categories)
               ResponsiveCenter(
@@ -257,34 +330,45 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(top: AppSizer.sp12, left: AppSizer.sp4),
+                      padding: EdgeInsets.only(
+                          top: AppSizer.sp12, left: AppSizer.sp4),
                       child: Row(children: [
                         Expanded(
                           child: Text(c.label(context),
-                              style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+                              style: textTheme.labelLarge
+                                  ?.copyWith(fontWeight: FontWeight.w700)),
                         ),
                         if (canEdit)
                           IconButton(
                             tooltip: context.l10n.actionAddProduct,
                             icon: const Icon(Icons.add),
-                            onPressed: () => _editProduct(null, categoryId: c.id),
+                            onPressed: () =>
+                                _editProduct(null, categoryId: c.id),
                           ),
                       ]),
                     ),
                     Card(
                       clipBehavior: Clip.antiAlias,
                       child: Column(children: [
-                        for (final (i, p) in state.productsIn(c.id).indexed) ...[
+                        for (final (i, p)
+                            in state.productsIn(c.id).indexed) ...[
                           if (i > 0) const Divider(height: 1),
                           ListTile(
                             onTap: canEdit ? () => _editProduct(p) : null,
                             title: Text(p.name,
-                                style: textTheme.labelLarge
-                                    ?.copyWith(color: p.isActive ? null : CustomColors.textDisabled)),
-                            subtitle: p.isActive ? null : Text(context.l10n.inactiveLabel),
-                            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                                style: textTheme.labelLarge?.copyWith(
+                                    color: p.isActive
+                                        ? null
+                                        : CustomColors.textDisabled)),
+                            subtitle: p.isActive
+                                ? null
+                                : Text(context.l10n.inactiveLabel),
+                            trailing:
+                                Row(mainAxisSize: MainAxisSize.min, children: [
                               Text('RM ${Money.format(p.price, locale)}',
-                                  style: textTheme.labelLarge?.copyWith(fontFamily: FontFamily.robotoMono.family)),
+                                  style: textTheme.labelLarge?.copyWith(
+                                      fontFamily:
+                                          FontFamily.robotoMono.family)),
                               IconButton(
                                 tooltip: context.l10n.actionIngredients,
                                 icon: const Icon(Icons.blender_outlined),

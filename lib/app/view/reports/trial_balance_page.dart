@@ -17,6 +17,7 @@ import 'ledger_page.dart';
 import 'widgets/report_widgets.dart';
 import 'widgets/export_pdf_button.dart';
 import '../../utils/report_pdf.dart';
+import '../widgets/app_choice_chip.dart';
 
 /// Trial balance as at a date: every account's balance in the Debit or
 /// Credit column, with totals that must agree. Tap a row for its ledger.
@@ -145,14 +146,9 @@ class _TrialBalancePageState extends BaseStatefulState<TrialBalancePage> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       for (final mode in TrialBalanceMode.values)
-                        ChoiceChip(
-                          label: Text(
-                            _modeLabel(mode),
-                            style: chipLabelStyle(context,
-                                selected: state.mode == mode),
-                          ),
+                        AppChoiceChip(
+                          label: Text(_modeLabel(mode)),
                           selected: state.mode == mode,
-                          selectedColor: CustomColors.surfacePrimaryDefault,
                           onSelected: (_) => vm.setMode(mode),
                         ),
                       FilterChip(

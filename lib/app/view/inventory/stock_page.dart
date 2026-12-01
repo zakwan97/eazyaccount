@@ -20,6 +20,7 @@ import '../widgets/with_controllers.dart';
 import 'buy_stock_page.dart';
 import 'stock_count_page.dart';
 import 'widgets/inventory_widgets.dart';
+import '../widgets/app_choice_chip.dart';
 
 enum _StockAction { count, addItem, paySupplier }
 
@@ -330,7 +331,7 @@ class _StockViewState extends BaseStatefulState<StockView> {
                         isRequired: true,
                         child: Wrap(spacing: AppSizer.sp8, children: [
                           for (final u in StockUnit.values)
-                            ChoiceChip(
+                            AppChoiceChip(
                               label: Text(u.label(context)),
                               selected: u == unit,
                               onSelected: (_) => setLocal(() => unit = u),
@@ -418,7 +419,7 @@ class _StockViewState extends BaseStatefulState<StockView> {
                   onChanged: (q) => setLocal(() => qty = q ?? 0)),
               Wrap(spacing: AppSizer.sp8, children: [
                 for (final r in reasons)
-                  ChoiceChip(label: Text(r), selected: r == reason, onSelected: (_) => setLocal(() => reason = r)),
+                  AppChoiceChip(label: Text(r), selected: r == reason, onSelected: (_) => setLocal(() => reason = r)),
               ]),
             ]),
           ),
@@ -494,7 +495,7 @@ class _StockViewState extends BaseStatefulState<StockView> {
                 Text(l10n.expensePaidFrom, style: Theme.of(context).textTheme.labelMedium),
                 Wrap(spacing: AppSizer.sp8, children: [
                   for (final a in accounts)
-                    ChoiceChip(
+                    AppChoiceChip(
                         label: Text(a.name),
                         selected: a.id == accountId,
                         onSelected: (_) => setLocal(() => accountId = a.id)),

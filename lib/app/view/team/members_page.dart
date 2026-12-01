@@ -59,9 +59,11 @@ class _MembersPageState extends BaseStatefulState<MembersPage> {
   ErrorModel? urgentError() => _urgentErrorObservable;
 
   @override
-  PreferredSizeWidget? appbar() => AppBar(title: Text(context.l10n.membersTitle));
+  PreferredSizeWidget? appbar() =>
+      AppBar(title: Text(context.l10n.membersTitle));
 
-  bool get _canManage => context.read<CompanyViewModel>().state.can(Permission.members);
+  bool get _canManage =>
+      context.read<CompanyViewModel>().state.can(Permission.members);
 
   @override
   Widget? floatingActionButton() => _canManage
@@ -74,7 +76,8 @@ class _MembersPageState extends BaseStatefulState<MembersPage> {
         )
       : null;
 
-  Future<MemberRole?> _pickRole(String title, {MemberRole? current}) => showDialog<MemberRole>(
+  Future<MemberRole?> _pickRole(String title, {MemberRole? current}) =>
+      showDialog<MemberRole>(
         context: context,
         builder: (dialogContext) => SimpleDialog(
           title: Text(title),
@@ -128,7 +131,9 @@ class _MembersPageState extends BaseStatefulState<MembersPage> {
               showSnackBarMessage(l10n.copiedLabel);
             },
           ),
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.actionOk)),
+          TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.actionOk)),
         ],
       ),
     );
@@ -148,10 +153,13 @@ class _MembersPageState extends BaseStatefulState<MembersPage> {
             title: Text(l10n.removeMemberTitle(m.email ?? '')),
             content: Text(l10n.removeMemberMessage),
             actions: [
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.actionCancel)),
+              TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: Text(l10n.actionCancel)),
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(l10n.actionRemoveMember, style: const TextStyle(color: CustomColors.textCritcal)),
+                child: Text(l10n.actionRemoveMember,
+                    style: const TextStyle(color: CustomColors.textCritcal)),
               ),
             ],
           ),
@@ -162,8 +170,11 @@ class _MembersPageState extends BaseStatefulState<MembersPage> {
 
   @override
   Widget body() {
-    _urgentErrorObservable = context.select<MembersViewModel, ErrorModel>((vm) => vm.urgentError);
-    final response = context.select<MembersViewModel, MyResponse<dynamic, dynamic>>((vm) => vm.response);
+    _urgentErrorObservable =
+        context.select<MembersViewModel, ErrorModel>((vm) => vm.urgentError);
+    final response =
+        context.select<MembersViewModel, MyResponse<dynamic, dynamic>>(
+            (vm) => vm.response);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || response.status != ResponseStatus.ERROR) return;
       showErrorAlertDialog<void>(response: response);
@@ -182,65 +193,120 @@ class _MembersPageState extends BaseStatefulState<MembersPage> {
           onRefresh: vm.load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(AppSizer.sp16, AppSizer.sp16, AppSizer.sp16, AppSizer.sp96),
+            padding: EdgeInsets.fromLTRB(
+                AppSizer.sp16, AppSizer.sp16, AppSizer.sp16, AppSizer.sp96),
             children: [
               ResponsiveCenter(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(l10n.membersSubtitle, style: textTheme.labelMedium?.copyWith(color: CustomColors.textSecondary)),
-                  SizedBox(height: AppSizer.sp12),
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(children: [
-                      for (final (i, m) in vm.members.indexed) ...[
-                        if (i > 0) const Divider(height: 1),
-                        ListTile(
-                          leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-                          title: Text([m.email ?? '—', if (m.userId == vm.myUserId) l10n.youLabel].join(' ')),
-                          subtitle: Text('${m.role.label(context)} · ${m.role.describe(context)}'),
-                          trailing: canManage && m.role != MemberRole.owner
-                              ? PopupMenuButton<_MemberAction>(
-                                  onSelected: (a) => _onAction(m, a),
-                                  itemBuilder: (_) => [
-                                    PopupMenuItem(value: _MemberAction.role, child: Text(l10n.roleLabel)),
-                                    PopupMenuItem(
-                                      value: _MemberAction.remove,
-                                      child: Text(l10n.actionRemoveMember,
-                                          style: const TextStyle(color: CustomColors.textCritcal)),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l10n.membersSubtitle,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: CustomColors.textSecondary,
+                          )),
+                      SizedBox(height: AppSizer.sp12),
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(children: [
+                          for (final (i, m) in vm.members.indexed) ...[
+                            if (i > 0) const Divider(height: 1),
+                            ListTile(
+                              leading: const CircleAvatar(
+                                backgroundColor: CustomColors.primaryColor,
+                                child: Icon(
+                                  Icons.person_outline,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              title: Text(
+                                [
+                                  m.email ?? '—',
+                                  if (m.userId == vm.myUserId) l10n.youLabel
+                                ].join(' '),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color: CustomColors.textSecondary,
+                                      fontSize: AppSizer.sp17,
+                                      fontWeight: FontWeight.w700,
                                     ),
-                                  ],
-                                )
-                              : null,
+                              ),
+                              subtitle: Text(
+                                '${m.role.label(context)} · ${m.role.describe(context)}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color: CustomColors.textSecondary,
+                                      fontSize: AppSizer.sp14,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                              ),
+                              trailing: canManage && m.role != MemberRole.owner
+                                  ? PopupMenuButton<_MemberAction>(
+                                      onSelected: (a) => _onAction(m, a),
+                                      itemBuilder: (_) => [
+                                        PopupMenuItem(
+                                            value: _MemberAction.role,
+                                            child: Text(
+                                              l10n.roleLabel,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.copyWith(
+                                                    color: CustomColors
+                                                        .textSecondary,
+                                                    fontSize: AppSizer.sp14,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                            )),
+                                        PopupMenuItem(
+                                          value: _MemberAction.remove,
+                                          child: Text(l10n.actionRemoveMember,
+                                              style: const TextStyle(
+                                                  color: CustomColors
+                                                      .textCritcal)),
+                                        ),
+                                      ],
+                                    )
+                                  : null,
+                            ),
+                          ],
+                        ]),
+                      ),
+                      if (canManage && vm.invites.isNotEmpty) ...[
+                        Padding(
+                          padding: EdgeInsets.only(
+                              top: AppSizer.sp20,
+                              bottom: AppSizer.sp8,
+                              left: AppSizer.sp4),
+                          child: Text(l10n.openInvites,
+                              style: textTheme.labelLarge
+                                  ?.copyWith(fontWeight: FontWeight.w700)),
+                        ),
+                        Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(children: [
+                            for (final (i, inv) in vm.invites.indexed) ...[
+                              if (i > 0) const Divider(height: 1),
+                              ListTile(
+                                onTap: () => _showCode(inv.code, inv.role),
+                                title: Text(inv.code,
+                                    style: textTheme.labelLarge?.copyWith(
+                                      fontFamily: FontFamily.robotoMono.family,
+                                      letterSpacing: 2,
+                                    )),
+                                subtitle: Text(
+                                    '${inv.role.label(context)} · ${l10n.inviteExpires(inv.expiresAt)}'
+                                    ' ${DateFormat.jm(locale).format(inv.expiresAt)}'),
+                                trailing: const Icon(Icons.share_outlined),
+                              ),
+                            ],
+                          ]),
                         ),
                       ],
                     ]),
-                  ),
-                  if (canManage && vm.invites.isNotEmpty) ...[
-                    Padding(
-                      padding: EdgeInsets.only(top: AppSizer.sp20, bottom: AppSizer.sp8, left: AppSizer.sp4),
-                      child: Text(l10n.openInvites, style: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
-                    ),
-                    Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(children: [
-                        for (final (i, inv) in vm.invites.indexed) ...[
-                          if (i > 0) const Divider(height: 1),
-                          ListTile(
-                            onTap: () => _showCode(inv.code, inv.role),
-                            title: Text(inv.code,
-                                style: textTheme.labelLarge?.copyWith(
-                                  fontFamily: FontFamily.robotoMono.family,
-                                  letterSpacing: 2,
-                                )),
-                            subtitle: Text(
-                                '${inv.role.label(context)} · ${l10n.inviteExpires(inv.expiresAt)}'
-                                ' ${DateFormat.jm(locale).format(inv.expiresAt)}'),
-                            trailing: const Icon(Icons.share_outlined),
-                          ),
-                        ],
-                      ]),
-                    ),
-                  ],
-                ]),
               ),
             ],
           ),

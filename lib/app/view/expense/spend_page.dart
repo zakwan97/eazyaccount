@@ -22,6 +22,7 @@ import 'widgets/spend_widgets.dart';
 import 'package:intl/intl.dart';
 import '../reports/widgets/export_pdf_button.dart';
 import '../../utils/report_pdf.dart';
+import '../widgets/app_choice_chip.dart';
 
 /// The Spend tab: this month's spending by category, bills not paid yet,
 /// and every expense, with a button to record one.
@@ -210,7 +211,7 @@ class _SpendViewState extends BaseStatefulState<SpendView> {
               Text(l10n.expensePaidFrom, style: Theme.of(context).textTheme.labelMedium),
               Wrap(spacing: AppSizer.sp8, children: [
                 for (final a in accounts)
-                  ChoiceChip(
+                  AppChoiceChip(
                     label: Text(a.name),
                     selected: a.id == accountId,
                     onSelected: (_) => setLocal(() => accountId = a.id),

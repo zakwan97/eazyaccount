@@ -33,13 +33,17 @@ class SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final labelColor = highlighted ? CustomColors.surfacePrimaryDefault : CustomColors.textSecondary;
-    final amountColor = highlighted ? CustomColors.baseSurface : CustomColors.textDefault;
+    final labelColor = highlighted
+        ? CustomColors.surfacePrimaryDefault
+        : CustomColors.textSecondary;
+    final amountColor =
+        highlighted ? CustomColors.baseSurface : CustomColors.textDefault;
 
     return Card(
       color: highlighted ? CustomColors.actionPrimaryDefault : null,
       shape: highlighted
-          ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizer.sp12))
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppSizer.sp12))
           : null,
       child: Padding(
         padding: EdgeInsets.all(AppSizer.sp16),
@@ -95,7 +99,8 @@ class SummaryCard extends StatelessWidget {
             if (footnote case final note?)
               Padding(
                 padding: EdgeInsets.only(top: AppSizer.sp4),
-                child: Text(note, style: textTheme.labelMedium?.copyWith(color: labelColor)),
+                child: Text(note,
+                    style: textTheme.labelMedium?.copyWith(color: labelColor)),
               ),
           ],
         ),

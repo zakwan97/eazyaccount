@@ -22,6 +22,7 @@ import '../widgets/with_controllers.dart';
 import 'checkout_page.dart';
 import 'menu_page.dart';
 import 'widgets/sales_labels.dart';
+import '../widgets/app_choice_chip.dart';
 
 enum _SellAction { menu, cardPayout }
 
@@ -155,7 +156,7 @@ class _SellViewState extends BaseStatefulState<SellView> {
             scrollDirection: Axis.horizontal,
             padding: EdgeInsets.symmetric(horizontal: AppSizer.sp16, vertical: AppSizer.sp8),
             children: [
-              ChoiceChip(
+              AppChoiceChip(
                 label: Text(l10n.allCategories),
                 selected: state.categoryId == null,
                 onSelected: (_) => vm.showCategory(null),
@@ -164,7 +165,7 @@ class _SellViewState extends BaseStatefulState<SellView> {
                 if (state.products.any((p) => p.categoryId == c.id))
                   Padding(
                     padding: EdgeInsets.only(left: AppSizer.sp8),
-                    child: ChoiceChip(
+                    child: AppChoiceChip(
                       label: Text(c.label(context)),
                       selected: state.categoryId == c.id,
                       onSelected: (_) => vm.showCategory(c.id),
@@ -434,7 +435,7 @@ class _SellViewState extends BaseStatefulState<SellView> {
                       Text(l10n.refundFrom, style: Theme.of(context).textTheme.labelMedium),
                       Wrap(spacing: AppSizer.sp8, children: [
                         for (final a in accounts)
-                          ChoiceChip(
+                          AppChoiceChip(
                             label: Text(a.name),
                             selected: a.id == accountId,
                             onSelected: (_) => setLocal(() => accountId = a.id),
@@ -515,7 +516,7 @@ class _SellViewState extends BaseStatefulState<SellView> {
                 Text(l10n.cardPayoutInto, style: Theme.of(context).textTheme.labelMedium),
                 Wrap(spacing: AppSizer.sp8, children: [
                   for (final a in banks)
-                    ChoiceChip(
+                    AppChoiceChip(
                       label: Text(a.name),
                       selected: a.id == accountId,
                       onSelected: (_) => setLocal(() => accountId = a.id),

@@ -18,6 +18,7 @@ import '../widgets/accounting_entry_panel.dart';
 import '../widgets/custom_text_form_field.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/money_field.dart';
+import '../widgets/app_choice_chip.dart';
 
 extension GuidedTemplateLabel on GuidedTemplate {
   String title(BuildContext context) => context.l10n.guidedName(name);
@@ -120,7 +121,7 @@ class _GuidedEntryPageState extends BaseStatefulState<GuidedEntryPage> {
           ? Text(l10n.guidedNoAccounts, style: const TextStyle(color: CustomColors.textCritcal))
           : Wrap(spacing: AppSizer.sp8, runSpacing: AppSizer.sp8, children: [
               for (final a in choices)
-                ChoiceChip(label: Text(a.name), selected: a.id == selected, onSelected: (_) => onChanged(a.id)),
+                AppChoiceChip(label: Text(a.name), selected: a.id == selected, onSelected: (_) => onChanged(a.id)),
             ]),
     );
   }
