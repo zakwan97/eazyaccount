@@ -11,7 +11,8 @@ class CustomPageRouteTwo<T> extends MaterialWithModalsPageRoute<T> {
     this.fullscreenDialog = false,
     super.settings, // Add this parameter to accept route settings
   }) : super(
-          fullscreenDialog: fullscreenDialog, // Pass the settings to the superclass
+          fullscreenDialog:
+              fullscreenDialog, // Pass the settings to the superclass
         );
 
   @override

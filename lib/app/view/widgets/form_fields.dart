@@ -7,16 +7,14 @@ import 'field_label.dart';
 
 /// Input decoration for non-text inputs (dropdowns, pickers). The theme's
 /// default has no horizontal padding, which makes outlined text touch the
-/// border. Text input uses `CustomTextFormField`; next to it, leave [label]
-/// out and wrap the input in [LabeledField] so the labels line up.
+/// border. It has no label: wrap the input in [LabeledField] so it is
+/// labelled above, like `CustomTextFormField`.
 InputDecoration appInputDecoration({
-  String? label,
   String? hint,
   Widget? prefixIcon,
   Widget? suffixIcon,
 }) =>
     InputDecoration(
-      labelText: label,
       hintText: hint,
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
@@ -25,6 +23,15 @@ InputDecoration appInputDecoration({
       contentPadding: EdgeInsets.symmetric(
           horizontal: AppSizer.sp12, vertical: AppSizer.sp14),
     );
+
+/// Text style for dropdown values, matching `CustomTextFormField`'s input
+/// text. Without it [DropdownButtonFormField] falls back to `titleMedium`,
+/// which renders much larger than the text fields beside it.
+TextStyle? appFieldTextStyle(BuildContext context) =>
+    Theme.of(context).textTheme.bodySmall?.copyWith(
+          fontSize: AppSizer.sp16,
+          color: CustomColors.textDefault,
+        );
 
 /// Label style for [ChoiceChip]/[FilterChip]: bold when [selected].
 TextStyle? chipLabelStyle(BuildContext context, {required bool selected}) =>

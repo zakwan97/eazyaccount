@@ -14,11 +14,11 @@ import '../../viewmodel/company/company_view_model.dart';
 import '../../viewmodel/journal/journal_entry_form_view_model.dart';
 import '../base_stateful_page.dart';
 import '../widgets/app_date_picker.dart';
-import '../widgets/app_dialog.dart';
 import '../widgets/custom_text_form_field.dart';
 import '../widgets/form_fields.dart';
 import 'widgets/entry_labels.dart';
 import 'widgets/journal_line_row.dart';
+import '../widgets/alert_dialog.dart';
 
 /// Write a new entry or edit a draft. Pops the saved entry, or null.
 class JournalEntryFormPage extends BaseStatefulPage {
@@ -94,14 +94,10 @@ class _JournalEntryFormPageState extends BaseStatefulState<JournalEntryFormPage>
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AppDialog.alert(
-        dialogContext,
+      builder: (dialogContext) => AppAlertDialog(
         title: l10n.postEntryTitle,
-        content: l10n.postEntryMessage,
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.actionCancel)),
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.actionPost)),
-        ],
+        description: l10n.postEntryMessage,
+        confirmButtonText: l10n.actionPost,
       ),
     );
     return ok ?? false;
@@ -182,7 +178,7 @@ class _JournalEntryFormPageState extends BaseStatefulState<JournalEntryFormPage>
       child: DropdownButtonFormField<EntryType>(
         initialValue: type,
         decoration: appInputDecoration(),
-        style: Theme.of(context).textTheme.labelLarge,
+        style: appFieldTextStyle(context),
         items: [
           for (final t in EntryType.userSelectable) DropdownMenuItem(value: t, child: Text(t.label(context))),
         ],

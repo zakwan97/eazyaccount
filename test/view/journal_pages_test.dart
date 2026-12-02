@@ -10,6 +10,7 @@ import 'package:upsi_accounting/app/view/journal/journal_page.dart';
 import 'package:upsi_accounting/app/view/journal/widgets/account_picker_field.dart';
 import 'package:upsi_accounting/app/view/journal/widgets/journal_entry_card.dart';
 import 'package:upsi_accounting/app/view/journal/widgets/journal_line_row.dart';
+import 'package:upsi_accounting/app/view/widgets/alert_dialog.dart';
 import 'package:upsi_accounting/app/viewmodel/auth/auth_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/company/company_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/journal/journal_entry_form_view_model.dart';
@@ -123,7 +124,7 @@ void main() {
       await tester.tap(find.widgetWithText(ElevatedButton, 'Post'));
       await tester.pumpAndSettle();
       expect(find.text('Post this entry?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Post'));
+      await tester.tap(find.descendant(of: find.byType(AppAlertDialog), matching: find.text('Post')));
       await tester.pumpAndSettle();
 
       expect(repo.lastPost, isTrue);
@@ -168,7 +169,7 @@ void main() {
     expect(find.text('Post'), findsOneWidget);
     await tester.tap(find.text('Post'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Post'));
+    await tester.tap(find.descendant(of: find.byType(AppAlertDialog), matching: find.text('Post')));
     await tester.pumpAndSettle();
     expect(find.text('Draft'), findsNothing);
     expect(find.textContaining('Posted as JE-'), findsOneWidget);

@@ -23,6 +23,7 @@ import 'package:intl/intl.dart';
 import '../reports/widgets/export_pdf_button.dart';
 import '../../utils/report_pdf.dart';
 import '../widgets/app_choice_chip.dart';
+import '../widgets/alert_dialog.dart';
 
 /// The Spend tab: this month's spending by category, bills not paid yet,
 /// and every expense, with a button to record one.
@@ -200,8 +201,9 @@ class _SpendViewState extends BaseStatefulState<SpendView> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setLocal) => AlertDialog(
-          title: Text(l10n.payBillTitle),
+        builder: (dialogContext, setLocal) => AppAlertDialog(
+          title: l10n.payBillTitle,
+          confirmButtonText: l10n.actionPayNow,
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -226,10 +228,6 @@ class _SpendViewState extends BaseStatefulState<SpendView> {
               ),
             ],
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.actionCancel)),
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.actionPayNow)),
-          ],
         ),
       ),
     );
@@ -244,40 +242,27 @@ class _SpendViewState extends BaseStatefulState<SpendView> {
       context: context,
       builder: (dialogContext) => WithControllers(
         initial: const [''],
-        builder: (dialogContext, c) => AlertDialog(
-          title: Text(l10n.cancelExpenseTitle),
-          content: SingleChildScrollView(
-            child: Form(
-              key: key,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(l10n.cancelExpenseMessage),
-                  SizedBox(height: AppSizer.sp12),
-                  CustomTextFormField(
-                    l10n.reasonLabel,
-                    isRequired: true,
-                    controller: c[0],
-                    maxLength: 300,
-                    autofocus: true,
-                    textCapitalization: TextCapitalization.sentences,
-                    validator: (v) => (v ?? '').trim().isEmpty ? l10n.validationRequired : null,
-                    marginBottom: 0,
-                  ),
-                ],
-              ),
+        builder: (dialogContext, c) => AppAlertDialog(
+          title: l10n.cancelExpenseTitle,
+          description: l10n.cancelExpenseMessage,
+          content: Form(
+            key: key,
+            child: CustomTextFormField(
+              l10n.reasonLabel,
+              isRequired: true,
+              controller: c[0],
+              maxLength: 300,
+              autofocus: true,
+              textCapitalization: TextCapitalization.sentences,
+              validator: (v) => (v ?? '').trim().isEmpty ? l10n.validationRequired : null,
+              marginBottom: 0,
             ),
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.actionBack)),
-            TextButton(
-              onPressed: () {
-                if (key.currentState?.validate() ?? false) Navigator.of(dialogContext).pop(c[0].text.trim());
-              },
-              child: Text(l10n.actionConfirm, style: const TextStyle(color: CustomColors.textCritcal)),
-            ),
-          ],
+          cancelButtonText: l10n.actionBack,
+          confirmButtonTheme: ExpandedButtonTheme.error,
+          onConfirmPressed: () {
+            if (key.currentState?.validate() ?? false) Navigator.of(dialogContext).pop(c[0].text.trim());
+          },
         ),
       ),
     );

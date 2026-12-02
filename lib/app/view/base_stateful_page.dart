@@ -5,7 +5,7 @@ import '../../l10n/l10n.dart';
 import '../model/network/error_model.dart';
 import '../model/network/my_response.dart';
 import '../viewmodel/auth/auth_view_model.dart';
-import 'widgets/app_dialog.dart';
+import 'widgets/alert_dialog.dart';
 
 abstract class BaseStatefulPage extends StatefulWidget {
   const BaseStatefulPage({super.key});
@@ -49,18 +49,15 @@ abstract class BaseStatefulState<T extends BaseStatefulPage> extends State<T> {
     await showDialog<R>(
       context: context,
       barrierDismissible: !isUrgent,
-      builder: (dialogContext) => AppDialog.alert(
-        dialogContext,
+      builder: (dialogContext) => AppAlertDialog(
         title: isUrgent ? l10n.sessionExpiredTitle : l10n.errorTitle,
-        content: isUrgent
+        description: isUrgent
             ? (urgent?.errorMessage ?? l10n.sessionExpiredMessage)
             : errorMessageOf(response.error),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.actionOk),
-          ),
-        ],
+        showCloseButton: !isUrgent,
+        showCancelButton: false,
+        confirmButtonText: l10n.actionOk,
+        onConfirmPressed: () => Navigator.of(dialogContext).pop(),
       ),
     );
     _isDialogShowing = false;

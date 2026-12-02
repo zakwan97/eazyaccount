@@ -19,11 +19,18 @@ import '../widgets/with_controllers.dart';
 import '../widgets/money_field.dart';
 import '../inventory/recipe_page.dart';
 import 'widgets/sales_labels.dart';
+import '../widgets/alert_dialog.dart';
 
 /// The menu: products by category with their prices. Switching a product off
 /// hides it from Sell but keeps its sales history.
 class MenuPage extends BaseStatefulPage {
   const MenuPage({super.key});
+
+  /// Ticks each time the menu page closes. The Sell tab stays alive in the
+  /// home shell's IndexedStack, so it listens to this to pick up products
+  /// or categories that were added, renamed or set inactive, whichever tab
+  /// opened the menu.
+  static final closed = ValueNotifier<int>(0);
 
   static Future<void> open(BuildContext context) async {
     final companyId = context.read<CompanyViewModel>().state.company?.id;
@@ -34,6 +41,7 @@ class MenuPage extends BaseStatefulPage {
         child: const MenuPage(),
       ),
     ));
+    closed.value++;
   }
 
   @override
@@ -99,124 +107,87 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
       builder: (dialogContext) => WithControllers(
         initial: [nameText],
         builder: (dialogContext, controllers) => StatefulBuilder(
-          builder: (dialogContext, setLocal) => AlertDialog(
-            title: Text(
-              existing == null ? l10n.addProductTitle : l10n.editProductTitle,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: AppSizer.sp18,
-                    fontWeight: FontWeight.w700,
-                    color: CustomColors.textDefault,
+          builder: (dialogContext, setLocal) => AppAlertDialog(
+            title: existing == null
+                ? l10n.addProductTitle
+                : l10n.editProductTitle,
+            errorText: error,
+            maxWidth: 440,
+            content: Form(
+              key: key,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CustomTextFormField(
+                    l10n.productNameLabel,
+                    isRequired: true,
+                    controller: controllers[0],
+                    maxLength: 80,
+                    textCapitalization: TextCapitalization.words,
+                    validator: Validators.required(context),
                   ),
-            ),
-            content: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 300, maxWidth: 440),
-              child: SingleChildScrollView(
-                child: Form(
-                  key: key,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (error != null)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: AppSizer.sp12),
-                          child: Text(error!,
-                              style: const TextStyle(
-                                color: CustomColors.textCritcal,
-                              )),
-                        ),
-                      CustomTextFormField(
-                        l10n.productNameLabel,
-                        isRequired: true,
-                        controller: controllers[0],
-                        maxLength: 80,
-                        textCapitalization: TextCapitalization.words,
-                        validator: Validators.required(context),
-                      ),
-                      MoneyField(
-                        label: l10n.priceLabel,
-                        isRequired: true,
-                        initialCents: price,
-                        onChanged: (c) => price = c,
-                      ),
-                      LabeledField(
-                        l10n.categoryLabel,
-                        isRequired: true,
-                        child: DropdownButtonFormField<String>(
-                          initialValue: category,
-                          isExpanded: true,
-                          decoration: appInputDecoration(),
-                          items: [
-                            for (final c in categories)
-                              DropdownMenuItem(
-                                  value: c.id, child: Text(c.label(context))),
-                          ],
-                          onChanged: (v) =>
-                              setLocal(() => category = v ?? category),
-                        ),
-                      ),
-                      if (existing != null)
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          value: isActive,
-                          activeThumbColor: CustomColors.actionPrimaryDefault,
-                          title: Text(
-                            l10n.activeLabel,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  fontSize: AppSizer.sp16,
-                                  fontWeight: FontWeight.w700,
-                                  color: CustomColors.textDefault,
-                                ),
-                          ),
-                          onChanged: (v) => setLocal(() => isActive = v),
-                        ),
-                    ],
+                  MoneyField(
+                    label: l10n.priceLabel,
+                    isRequired: true,
+                    initialCents: price,
+                    onChanged: (c) => price = c,
                   ),
-                ),
+                  LabeledField(
+                    l10n.categoryLabel,
+                    isRequired: true,
+                    child: DropdownButtonFormField<String>(
+                      initialValue: category,
+                      isExpanded: true,
+                      style: appFieldTextStyle(context),
+                      decoration: appInputDecoration(),
+                      items: [
+                        for (final c in categories)
+                          DropdownMenuItem(
+                              value: c.id, child: Text(c.label(context))),
+                      ],
+                      onChanged: (v) =>
+                          setLocal(() => category = v ?? category),
+                    ),
+                  ),
+                  if (existing != null)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: isActive,
+                      activeThumbColor: CustomColors.actionPrimaryDefault,
+                      title: Text(
+                        l10n.activeLabel,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(
+                              fontSize: AppSizer.sp16,
+                              fontWeight: FontWeight.w700,
+                              color: CustomColors.textDefault,
+                            ),
+                      ),
+                      onChanged: (v) => setLocal(() => isActive = v),
+                    ),
+                ],
               ),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(
-                  l10n.actionCancel,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: AppSizer.sp16,
-                        fontWeight: FontWeight.w400,
-                        color: CustomColors.primaryColor,
-                      ),
-                ),
-              ),
-              TextButton(
-                onPressed: () async {
-                  if (!(key.currentState?.validate() ?? false)) return;
-                  final res = await vm.saveProduct(
-                    existing: existing,
-                    categoryId: category,
-                    name: controllers[0].text,
-                    price: price,
-                    isActive: isActive,
-                  );
-                  if (!dialogContext.mounted) return;
-                  if (res.isComplete) {
-                    Navigator.of(dialogContext).pop();
-                  } else {
-                    setLocal(() => error = errorMessageOf(res.error));
-                  }
-                },
-                child: Text(
-                  l10n.actionSave,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: AppSizer.sp16,
-                        fontWeight: FontWeight.w400,
-                        color: CustomColors.primaryColor,
-                      ),
-                ),
-              ),
-            ],
+            confirmButtonText: l10n.actionSave,
+            onConfirmPressed: () async {
+              if (!(key.currentState?.validate() ?? false)) return;
+              final res = await vm.saveProduct(
+                existing: existing,
+                categoryId: category,
+                name: controllers[0].text,
+                price: price,
+                isActive: isActive,
+              );
+              if (!dialogContext.mounted) return;
+              if (res.isComplete) {
+                Navigator.of(dialogContext).pop();
+              } else {
+                setLocal(() => error = errorMessageOf(res.error));
+              }
+            },
           ),
         ),
       ),
@@ -234,21 +205,12 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
       builder: (dialogContext) => WithControllers(
         initial: [nameText],
         builder: (dialogContext, controllers) => StatefulBuilder(
-          builder: (dialogContext, setLocal) => AlertDialog(
-            title: Text(
-              l10n.addMenuCategoryTitle,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    fontSize: AppSizer.sp18,
-                    color: CustomColors.textDefault,
-                    fontWeight: FontWeight.w700,
-                  ),
-            ),
+          builder: (dialogContext, setLocal) => AppAlertDialog(
+            title: l10n.addMenuCategoryTitle,
+            errorText: error,
             content: Form(
               key: key,
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                if (error != null)
-                  Text(error!,
-                      style: const TextStyle(color: CustomColors.textCritcal)),
                 CustomTextFormField(
                   l10n.categoryNameLabel,
                   isRequired: true,
@@ -260,40 +222,18 @@ class _MenuPageState extends BaseStatefulState<MenuPage> {
                 ),
               ]),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(
-                  l10n.actionCancel,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: AppSizer.sp16,
-                        fontWeight: FontWeight.w500,
-                        color: CustomColors.primaryColor,
-                      ),
-                ),
-              ),
-              TextButton(
-                onPressed: () async {
-                  if (!(key.currentState?.validate() ?? false)) return;
-                  final res = await vm.saveCategory(
-                      existing: existing, name: controllers[0].text);
-                  if (!dialogContext.mounted) return;
-                  if (res.isComplete) {
-                    Navigator.of(dialogContext).pop();
-                  } else {
-                    setLocal(() => error = errorMessageOf(res.error));
-                  }
-                },
-                child: Text(
-                  l10n.actionSave,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: AppSizer.sp16,
-                        fontWeight: FontWeight.w500,
-                        color: CustomColors.primaryColor,
-                      ),
-                ),
-              ),
-            ],
+            confirmButtonText: l10n.actionSave,
+            onConfirmPressed: () async {
+              if (!(key.currentState?.validate() ?? false)) return;
+              final res = await vm.saveCategory(
+                  existing: existing, name: controllers[0].text);
+              if (!dialogContext.mounted) return;
+              if (res.isComplete) {
+                Navigator.of(dialogContext).pop();
+              } else {
+                setLocal(() => error = errorMessageOf(res.error));
+              }
+            },
           ),
         ),
       ),

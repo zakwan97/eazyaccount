@@ -21,6 +21,7 @@ import 'buy_stock_page.dart';
 import 'stock_count_page.dart';
 import 'widgets/inventory_widgets.dart';
 import '../widgets/app_choice_chip.dart';
+import '../widgets/alert_dialog.dart';
 
 enum _StockAction { count, addItem, paySupplier }
 
@@ -302,98 +303,86 @@ class _StockViewState extends BaseStatefulState<StockView> {
       builder: (dialogContext) => WithControllers(
         initial: [existing?.name ?? ''],
         builder: (dialogContext, c) => StatefulBuilder(
-          builder: (dialogContext, setLocal) => AlertDialog(
-            title: Text(existing == null ? l10n.addItemTitle : l10n.editItemTitle),
-            content: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 300, maxWidth: 440),
-              child: SingleChildScrollView(
-                child: Form(
-                  key: key,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (error != null)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: AppSizer.sp12),
-                          child: Text(error!, style: const TextStyle(color: CustomColors.textCritcal)),
-                        ),
-                      CustomTextFormField(
-                        l10n.itemNameLabel,
-                        isRequired: true,
-                        controller: c[0],
-                        maxLength: 80,
-                        textCapitalization: TextCapitalization.sentences,
-                        validator: Validators.required(context),
-                      ),
-                      LabeledField(
-                        l10n.unitLabel,
-                        isRequired: true,
-                        child: Wrap(spacing: AppSizer.sp8, children: [
-                          for (final u in StockUnit.values)
-                            AppChoiceChip(
-                              label: Text(u.label(context)),
-                              selected: u == unit,
-                              onSelected: (_) => setLocal(() => unit = u),
-                            ),
-                        ]),
-                      ),
-                      QtyField(
-                        label: l10n.minLevelLabel,
-                        initial: minLevel,
-                        unit: unit,
-                        onChanged: (q) => minLevel = q ?? 0,
-                      ),
-                      LabeledField(
-                        l10n.categoryAccountLabel,
-                        isRequired: true,
-                        child: DropdownButtonFormField<String>(
-                          initialValue: accounts.any((a) => a.id == accountId) ? accountId : null,
-                          isExpanded: true,
-                          decoration: appInputDecoration(),
-                          items: [
-                            for (final a in accounts)
-                              DropdownMenuItem(value: a.id, child: Text(a.name, overflow: TextOverflow.ellipsis)),
-                          ],
-                          onChanged: (v) => setLocal(() => accountId = v ?? accountId),
-                        ),
-                      ),
-                      if (existing != null)
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          value: isActive,
-                          activeThumbColor: CustomColors.actionPrimaryDefault,
-                          title: Text(l10n.activeLabel),
-                          onChanged: (v) => setLocal(() => isActive = v),
-                        ),
-                    ],
+          builder: (dialogContext, setLocal) => AppAlertDialog(
+            title: existing == null ? l10n.addItemTitle : l10n.editItemTitle,
+            errorText: error,
+            maxWidth: 440,
+            content: Form(
+              key: key,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CustomTextFormField(
+                    l10n.itemNameLabel,
+                    isRequired: true,
+                    controller: c[0],
+                    maxLength: 80,
+                    textCapitalization: TextCapitalization.sentences,
+                    validator: Validators.required(context),
                   ),
-                ),
+                  LabeledField(
+                    l10n.unitLabel,
+                    isRequired: true,
+                    child: Wrap(spacing: AppSizer.sp8, children: [
+                      for (final u in StockUnit.values)
+                        AppChoiceChip(
+                          label: Text(u.label(context)),
+                          selected: u == unit,
+                          onSelected: (_) => setLocal(() => unit = u),
+                        ),
+                    ]),
+                  ),
+                  QtyField(
+                    label: l10n.minLevelLabel,
+                    initial: minLevel,
+                    unit: unit,
+                    onChanged: (q) => minLevel = q ?? 0,
+                  ),
+                  LabeledField(
+                    l10n.categoryAccountLabel,
+                    isRequired: true,
+                    child: DropdownButtonFormField<String>(
+                      initialValue: accounts.any((a) => a.id == accountId) ? accountId : null,
+                      isExpanded: true,
+                      style: appFieldTextStyle(context),
+                      decoration: appInputDecoration(),
+                      items: [
+                        for (final a in accounts)
+                          DropdownMenuItem(value: a.id, child: Text(a.name, overflow: TextOverflow.ellipsis)),
+                      ],
+                      onChanged: (v) => setLocal(() => accountId = v ?? accountId),
+                    ),
+                  ),
+                  if (existing != null)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: isActive,
+                      activeThumbColor: CustomColors.actionPrimaryDefault,
+                      title: Text(l10n.activeLabel),
+                      onChanged: (v) => setLocal(() => isActive = v),
+                    ),
+                ],
               ),
             ),
-            actions: [
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.actionCancel)),
-              TextButton(
-                onPressed: () async {
-                  if (!(key.currentState?.validate() ?? false)) return;
-                  final res = await vm.saveItem(
-                    existing: existing,
-                    name: c[0].text,
-                    unit: unit,
-                    accountId: accountId,
-                    minLevel: minLevel,
-                    isActive: isActive,
-                  );
-                  if (!dialogContext.mounted) return;
-                  if (res.isComplete) {
-                    Navigator.of(dialogContext).pop();
-                  } else {
-                    setLocal(() => error = errorMessageOf(res.error));
-                  }
-                },
-                child: Text(l10n.actionSave),
-              ),
-            ],
+            confirmButtonText: l10n.actionSave,
+            onConfirmPressed: () async {
+              if (!(key.currentState?.validate() ?? false)) return;
+              final res = await vm.saveItem(
+                existing: existing,
+                name: c[0].text,
+                unit: unit,
+                accountId: accountId,
+                minLevel: minLevel,
+                isActive: isActive,
+              );
+              if (!dialogContext.mounted) return;
+              if (res.isComplete) {
+                Navigator.of(dialogContext).pop();
+              } else {
+                setLocal(() => error = errorMessageOf(res.error));
+              }
+            },
           ),
         ),
       ),
@@ -408,26 +397,21 @@ class _StockViewState extends BaseStatefulState<StockView> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setLocal) => AlertDialog(
-          title: Text('${l10n.actionRecordWaste}: ${item.name}'),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              QtyField(
-                  label: l10n.wasteQtyLabel,
-                  isRequired: true,
-                  unit: item.unit,
-                  onChanged: (q) => setLocal(() => qty = q ?? 0)),
-              Wrap(spacing: AppSizer.sp8, children: [
-                for (final r in reasons)
-                  AppChoiceChip(label: Text(r), selected: r == reason, onSelected: (_) => setLocal(() => reason = r)),
-              ]),
+        builder: (dialogContext, setLocal) => AppAlertDialog(
+          title: '${l10n.actionRecordWaste}: ${item.name}',
+          confirmButtonText: l10n.actionSave,
+          confirmEnabled: qty > 0,
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            QtyField(
+                label: l10n.wasteQtyLabel,
+                isRequired: true,
+                unit: item.unit,
+                onChanged: (q) => setLocal(() => qty = q ?? 0)),
+            Wrap(spacing: AppSizer.sp8, children: [
+              for (final r in reasons)
+                AppChoiceChip(label: Text(r), selected: r == reason, onSelected: (_) => setLocal(() => reason = r)),
             ]),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.actionCancel)),
-            TextButton(
-                onPressed: qty > 0 ? () => Navigator.of(dialogContext).pop(true) : null, child: Text(l10n.actionSave)),
-          ],
+          ]),
         ),
       ),
     );
@@ -442,25 +426,19 @@ class _StockViewState extends BaseStatefulState<StockView> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setLocal) => AlertDialog(
-          title: Text('${l10n.actionStartingStock}: ${item.name}'),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(l10n.startingStockHint),
-              SizedBox(height: AppSizer.sp12),
-              QtyField(
-                  label: l10n.qtyLabel,
-                  isRequired: true,
-                  unit: item.unit,
-                  onChanged: (q) => setLocal(() => qty = q ?? 0)),
-              MoneyField(label: l10n.unitCostLabel, isRequired: true, onChanged: (c) => setLocal(() => cost = c)),
-            ]),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.actionCancel)),
-            TextButton(
-                onPressed: qty > 0 ? () => Navigator.of(dialogContext).pop(true) : null, child: Text(l10n.actionSave)),
-          ],
+        builder: (dialogContext, setLocal) => AppAlertDialog(
+          title: '${l10n.actionStartingStock}: ${item.name}',
+          description: l10n.startingStockHint,
+          confirmButtonText: l10n.actionSave,
+          confirmEnabled: qty > 0,
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            QtyField(
+                label: l10n.qtyLabel,
+                isRequired: true,
+                unit: item.unit,
+                onChanged: (q) => setLocal(() => qty = q ?? 0)),
+            MoneyField(label: l10n.unitCostLabel, isRequired: true, onChanged: (c) => setLocal(() => cost = c)),
+          ]),
         ),
       ),
     );
@@ -478,37 +456,31 @@ class _StockViewState extends BaseStatefulState<StockView> {
       builder: (dialogContext) => WithControllers(
         initial: const [''],
         builder: (dialogContext, c) => StatefulBuilder(
-          builder: (dialogContext, setLocal) => AlertDialog(
-            title: Text(l10n.actionPaySupplier),
-            content: SingleChildScrollView(
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                if (vm.state.owedToSuppliers > 0)
-                  Text(l10n.stockOwedSuppliers(rmOf(context, vm.state.owedToSuppliers))),
-                SizedBox(height: AppSizer.sp12),
-                MoneyField(
-                    label: l10n.amountLabel,
-                    isRequired: true,
-                    initialCents: amount,
-                    onChanged: (v) => setLocal(() => amount = v)),
-                CustomTextFormField(l10n.supplierLabel,
-                    showOptional: true, controller: c[0], hintText: l10n.supplierHint),
-                Text(l10n.expensePaidFrom, style: Theme.of(context).textTheme.labelMedium),
-                Wrap(spacing: AppSizer.sp8, children: [
-                  for (final a in accounts)
-                    AppChoiceChip(
-                        label: Text(a.name),
-                        selected: a.id == accountId,
-                        onSelected: (_) => setLocal(() => accountId = a.id)),
-                ]),
+          builder: (dialogContext, setLocal) => AppAlertDialog(
+            title: l10n.actionPaySupplier,
+            description: vm.state.owedToSuppliers > 0
+                ? l10n.stockOwedSuppliers(rmOf(context, vm.state.owedToSuppliers))
+                : null,
+            confirmButtonText: l10n.actionPaySupplier,
+            confirmEnabled: amount > 0 && accountId != null,
+            onConfirmPressed: () => Navigator.of(dialogContext).pop(c[0].text),
+            content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              MoneyField(
+                  label: l10n.amountLabel,
+                  isRequired: true,
+                  initialCents: amount,
+                  onChanged: (v) => setLocal(() => amount = v)),
+              CustomTextFormField(l10n.supplierLabel,
+                  showOptional: true, controller: c[0], hintText: l10n.supplierHint),
+              Text(l10n.expensePaidFrom, style: Theme.of(context).textTheme.labelMedium),
+              Wrap(spacing: AppSizer.sp8, children: [
+                for (final a in accounts)
+                  AppChoiceChip(
+                      label: Text(a.name),
+                      selected: a.id == accountId,
+                      onSelected: (_) => setLocal(() => accountId = a.id)),
               ]),
-            ),
-            actions: [
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.actionCancel)),
-              TextButton(
-                onPressed: amount > 0 && accountId != null ? () => Navigator.of(dialogContext).pop(c[0].text) : null,
-                child: Text(l10n.actionPaySupplier),
-              ),
-            ],
+            ]),
           ),
         ),
       ),

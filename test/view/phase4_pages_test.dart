@@ -7,6 +7,7 @@ import 'package:upsi_accounting/app/view/app.dart';
 import 'package:upsi_accounting/app/view/reports/financial_statements_page.dart';
 import 'package:upsi_accounting/app/view/reports/worksheet_page.dart';
 import 'package:upsi_accounting/app/view/reports/year_end_closing_page.dart';
+import 'package:upsi_accounting/app/view/widgets/alert_dialog.dart';
 import 'package:upsi_accounting/app/viewmodel/auth/auth_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/company/company_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/report/period_report_view_model.dart';
@@ -119,7 +120,7 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Close financial year'));
     await tester.pumpAndSettle();
     expect(find.text('Close this financial year?'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Close financial year'));
+    await tester.tap(find.descendant(of: find.byType(AppAlertDialog), matching: find.text('Close financial year')));
     await tester.pumpAndSettle();
 
     expect(find.text('View post-closing trial balance'), findsOneWidget);

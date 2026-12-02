@@ -187,3 +187,26 @@ class DecimalPlaces {
 class PaddingConstant {
   static const textInputHorizontal = 12.0;
 }
+
+enum ExpandedButtonTheme {
+  primary,
+  secondary,
+  buy,
+  sell,
+  trasparent,
+  cancel,
+  blackBorder,
+  error,
+  logout,
+  inactive,
+  disable,
+  normal,
+  noBackground,
+  subduedBorder,
+  noBackgroundWhite,
+  notnow,
+  warning,
+  newNoBackground,
+  newPrimary,
+  subduedBorderWhiteBg,
+}

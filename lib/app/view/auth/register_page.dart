@@ -7,9 +7,9 @@ import '../../repository/auth_repository.dart';
 import '../../utils/app_sizer.dart';
 import '../../viewmodel/auth/auth_view_model.dart';
 import '../base_stateful_page.dart';
-import '../widgets/app_dialog.dart';
 import '../widgets/custom_text_form_field.dart';
 import '../widgets/form_fields.dart';
+import '../widgets/alert_dialog.dart';
 
 class RegisterPage extends BaseStatefulPage {
   const RegisterPage({super.key});
@@ -61,16 +61,12 @@ class _RegisterPageState extends BaseStatefulState<RegisterPage> {
       final l10n = context.l10n;
       await showDialog<void>(
         context: context,
-        builder: (dialogContext) => AppDialog.alert(
-          dialogContext,
+        builder: (dialogContext) => AppAlertDialog(
           title: l10n.checkEmailTitle,
-          content: l10n.checkEmailMessage(_email.text.trim()),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.actionOk),
-            ),
-          ],
+          description: l10n.checkEmailMessage(_email.text.trim()),
+          showCancelButton: false,
+          confirmButtonText: l10n.actionOk,
+          onConfirmPressed: () => Navigator.of(dialogContext).pop(),
         ),
       );
     }

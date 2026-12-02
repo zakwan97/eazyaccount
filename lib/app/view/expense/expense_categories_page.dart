@@ -16,6 +16,7 @@ import '../widgets/custom_text_form_field.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/with_controllers.dart';
 import 'widgets/expense_labels.dart';
+import '../widgets/alert_dialog.dart';
 
 /// The shop's expense categories and the account each is recorded in.
 class ExpenseCategoriesPage extends BaseStatefulPage {
@@ -84,96 +85,84 @@ class _ExpenseCategoriesPageState extends BaseStatefulState<ExpenseCategoriesPag
       builder: (dialogContext) => WithControllers(
         initial: [nameText],
         builder: (dialogContext, controllers) => StatefulBuilder(
-          builder: (dialogContext, setLocal) => AlertDialog(
-            title: Text(existing == null ? l10n.addCategoryTitle : l10n.editCategoryTitle),
-            content: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 300, maxWidth: 460),
-              child: SingleChildScrollView(
-                child: Form(
-                  key: key,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+          builder: (dialogContext, setLocal) => AppAlertDialog(
+            title: existing == null ? l10n.addCategoryTitle : l10n.editCategoryTitle,
+            errorText: error,
+            maxWidth: 460,
+            content: Form(
+              key: key,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  CustomTextFormField(
+                    l10n.categoryNameLabel,
+                    isRequired: true,
+                    controller: controllers[0],
+                    maxLength: 60,
+                    textCapitalization: TextCapitalization.sentences,
+                    validator: Validators.required(context),
+                  ),
+                  Wrap(
+                    spacing: AppSizer.sp4,
                     children: [
-                      if (error != null)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: AppSizer.sp12),
-                          child: Text(error!, style: const TextStyle(color: CustomColors.textCritcal)),
-                        ),
-                      CustomTextFormField(
-                        l10n.categoryNameLabel,
-                        isRequired: true,
-                        controller: controllers[0],
-                        maxLength: 60,
-                        textCapitalization: TextCapitalization.sentences,
-                        validator: Validators.required(context),
-                      ),
-                      Wrap(
-                        spacing: AppSizer.sp4,
-                        children: [
-                          for (final MapEntry(key: k, value: data) in expenseIcons.entries)
-                            IconButton(
-                              isSelected: k == icon,
-                              icon: Icon(data),
-                              color: k == icon ? CustomColors.actionPrimaryDefault : CustomColors.iconDefault,
-                              onPressed: () => setLocal(() => icon = k),
-                            ),
-                        ],
-                      ),
-                      SizedBox(height: AppSizer.sp12),
-                      LabeledField(
-                        l10n.categoryAccountLabel,
-                        isRequired: true,
-                        child: DropdownButtonFormField<String>(
-                          initialValue: accounts.any((a) => a.id == accountId) ? accountId : null,
-                          isExpanded: true,
-                          decoration: appInputDecoration(),
-                          items: [
-                            for (final a in accounts)
-                              DropdownMenuItem(
-                                  value: a.id, child: Text('${a.code}  ${a.name}', overflow: TextOverflow.ellipsis)),
-                          ],
-                          onChanged: (v) => setLocal(() => accountId = v ?? accountId),
-                        ),
-                      ),
-                      if (existing != null)
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          value: isActive,
-                          activeThumbColor: CustomColors.actionPrimaryDefault,
-                          title: Text(l10n.activeLabel),
-                          onChanged: (v) => setLocal(() => isActive = v),
+                      for (final MapEntry(key: k, value: data) in expenseIcons.entries)
+                        IconButton(
+                          isSelected: k == icon,
+                          icon: Icon(data),
+                          color: k == icon ? CustomColors.actionPrimaryDefault : CustomColors.iconDefault,
+                          onPressed: () => setLocal(() => icon = k),
                         ),
                     ],
                   ),
-                ),
+                  SizedBox(height: AppSizer.sp12),
+                  LabeledField(
+                    l10n.categoryAccountLabel,
+                    isRequired: true,
+                    child: DropdownButtonFormField<String>(
+                      initialValue: accounts.any((a) => a.id == accountId) ? accountId : null,
+                      isExpanded: true,
+                      style: appFieldTextStyle(context),
+                      decoration: appInputDecoration(),
+                      items: [
+                        for (final a in accounts)
+                          DropdownMenuItem(
+                              value: a.id, child: Text('${a.code}  ${a.name}', overflow: TextOverflow.ellipsis)),
+                      ],
+                      onChanged: (v) => setLocal(() => accountId = v ?? accountId),
+                    ),
+                  ),
+                  if (existing != null)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: isActive,
+                      activeThumbColor: CustomColors.actionPrimaryDefault,
+                      title: Text(l10n.activeLabel),
+                      onChanged: (v) => setLocal(() => isActive = v),
+                    ),
+                ],
               ),
             ),
-            actions: [
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.actionCancel)),
-              TextButton(
-                onPressed: () async {
-                  if (!(key.currentState?.validate() ?? false)) return;
-                  // A built-in category keeps its stored name unless renamed.
-                  final typed = controllers[0].text.trim();
-                  final keepName = existing?.key != null && typed == existing!.label(context);
-                  final res = await vm.save(
-                    existing: existing,
-                    name: keepName ? existing.name : typed,
-                    icon: icon,
-                    accountId: accountId,
-                    isActive: isActive,
-                  );
-                  if (!dialogContext.mounted) return;
-                  if (res.isComplete) {
-                    Navigator.of(dialogContext).pop();
-                  } else {
-                    setLocal(() => error = errorMessageOf(res.error));
-                  }
-                },
-                child: Text(l10n.actionSave),
-              ),
-            ],
+            confirmButtonText: l10n.actionSave,
+            onConfirmPressed: () async {
+              if (!(key.currentState?.validate() ?? false)) return;
+              // A built-in category keeps its stored name unless renamed.
+              final typed = controllers[0].text.trim();
+              final keepName = existing?.key != null && typed == existing!.label(context);
+              final res = await vm.save(
+                existing: existing,
+                name: keepName ? existing.name : typed,
+                icon: icon,
+                accountId: accountId,
+                isActive: isActive,
+              );
+              if (!dialogContext.mounted) return;
+              if (res.isComplete) {
+                Navigator.of(dialogContext).pop();
+              } else {
+                setLocal(() => error = errorMessageOf(res.error));
+              }
+            },
           ),
         ),
       ),

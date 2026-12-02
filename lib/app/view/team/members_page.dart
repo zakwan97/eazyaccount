@@ -16,6 +16,7 @@ import '../../viewmodel/company/company_view_model.dart';
 import '../../viewmodel/team/members_view_model.dart';
 import '../base_stateful_page.dart';
 import '../widgets/role_labels.dart';
+import '../widgets/alert_dialog.dart';
 
 enum _MemberAction { role, remove }
 
@@ -79,17 +80,22 @@ class _MembersPageState extends BaseStatefulState<MembersPage> {
   Future<MemberRole?> _pickRole(String title, {MemberRole? current}) =>
       showDialog<MemberRole>(
         context: context,
-        builder: (dialogContext) => SimpleDialog(
-          title: Text(title),
-          children: [
-            for (final r in MemberRole.assignable)
-              ListTile(
-                selected: r == current,
-                title: Text(r.label(context)),
-                subtitle: Text(r.describe(context)),
-                onTap: () => Navigator.of(dialogContext).pop(r),
-              ),
-          ],
+        builder: (dialogContext) => AppAlertDialog(
+          title: title,
+          actions: const [],
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final r in MemberRole.assignable)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  selected: r == current,
+                  title: Text(r.label(context)),
+                  subtitle: Text(r.describe(context)),
+                  onTap: () => Navigator.of(dialogContext).pop(r),
+                ),
+            ],
+          ),
         ),
       );
 
@@ -107,11 +113,12 @@ class _MembersPageState extends BaseStatefulState<MembersPage> {
     final l10n = context.l10n;
     return showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.inviteCodeTitle),
+      builder: (dialogContext) => AppAlertDialog(
+        title: l10n.inviteCodeTitle,
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           SelectableText(
             code,
+            textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontFamily: FontFamily.robotoMono.family,
                   letterSpacing: 4,
@@ -119,22 +126,17 @@ class _MembersPageState extends BaseStatefulState<MembersPage> {
                 ),
           ),
           SizedBox(height: AppSizer.sp12),
-          Text(l10n.inviteCodeHint(role.label(context))),
+          Text(l10n.inviteCodeHint(role.label(context)),
+              textAlign: TextAlign.center),
         ]),
-        actions: [
-          TextButton.icon(
-            icon: const Icon(Icons.copy),
-            label: Text(l10n.actionCopy),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: code));
-              if (dialogContext.mounted) Navigator.of(dialogContext).pop();
-              showSnackBarMessage(l10n.copiedLabel);
-            },
-          ),
-          TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(l10n.actionOk)),
-        ],
+        cancelButtonText: l10n.actionCopy,
+        onCancelPressed: () async {
+          await Clipboard.setData(ClipboardData(text: code));
+          if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+          showSnackBarMessage(l10n.copiedLabel);
+        },
+        confirmButtonText: l10n.actionOk,
+        onConfirmPressed: () => Navigator.of(dialogContext).pop(),
       ),
     );
   }
@@ -149,19 +151,11 @@ class _MembersPageState extends BaseStatefulState<MembersPage> {
       case _MemberAction.remove:
         final ok = await showDialog<bool>(
           context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: Text(l10n.removeMemberTitle(m.email ?? '')),
-            content: Text(l10n.removeMemberMessage),
-            actions: [
-              TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: Text(l10n.actionCancel)),
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: Text(l10n.actionRemoveMember,
-                    style: const TextStyle(color: CustomColors.textCritcal)),
-              ),
-            ],
+          builder: (dialogContext) => AppAlertDialog(
+            title: l10n.removeMemberTitle(m.email ?? ''),
+            description: l10n.removeMemberMessage,
+            confirmButtonText: l10n.actionRemoveMember,
+            confirmButtonTheme: ExpandedButtonTheme.error,
           ),
         );
         if (ok == true) await vm.remove(m);

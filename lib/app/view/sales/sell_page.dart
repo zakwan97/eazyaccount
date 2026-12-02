@@ -23,6 +23,7 @@ import 'checkout_page.dart';
 import 'menu_page.dart';
 import 'widgets/sales_labels.dart';
 import '../widgets/app_choice_chip.dart';
+import '../widgets/alert_dialog.dart';
 
 enum _SellAction { menu, cardPayout }
 
@@ -56,6 +57,17 @@ class _SellViewState extends BaseStatefulState<SellView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.read<PosViewModel>().start();
     });
+    MenuPage.closed.addListener(_reloadMenu);
+  }
+
+  @override
+  void dispose() {
+    MenuPage.closed.removeListener(_reloadMenu);
+    super.dispose();
+  }
+
+  void _reloadMenu() {
+    if (mounted) context.read<PosViewModel>().start();
   }
 
   @override
@@ -86,10 +98,8 @@ class _SellViewState extends BaseStatefulState<SellView> {
         ],
       );
 
-  Future<void> _editMenu() async {
-    await MenuPage.open(context);
-    if (mounted) await context.read<PosViewModel>().start();
-  }
+  // Closing the menu reloads Sell through [MenuPage.closed].
+  Future<void> _editMenu() => MenuPage.open(context);
 
   @override
   Widget body() {
@@ -420,53 +430,46 @@ class _SellViewState extends BaseStatefulState<SellView> {
       builder: (dialogContext) => WithControllers(
         initial: const [''],
         builder: (dialogContext, c) => StatefulBuilder(
-          builder: (dialogContext, setLocal) => AlertDialog(
-            title: Text(title),
-            content: SingleChildScrollView(
-              child: Form(
-                key: key,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(message),
+          builder: (dialogContext, setLocal) => AppAlertDialog(
+            title: title,
+            description: message,
+            content: Form(
+              key: key,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (chooseAccount) ...[
+                    Text(l10n.refundFrom, style: Theme.of(context).textTheme.labelMedium),
+                    Wrap(spacing: AppSizer.sp8, children: [
+                      for (final a in accounts)
+                        AppChoiceChip(
+                          label: Text(a.name),
+                          selected: a.id == accountId,
+                          onSelected: (_) => setLocal(() => accountId = a.id),
+                        ),
+                    ]),
                     SizedBox(height: AppSizer.sp12),
-                    if (chooseAccount) ...[
-                      Text(l10n.refundFrom, style: Theme.of(context).textTheme.labelMedium),
-                      Wrap(spacing: AppSizer.sp8, children: [
-                        for (final a in accounts)
-                          AppChoiceChip(
-                            label: Text(a.name),
-                            selected: a.id == accountId,
-                            onSelected: (_) => setLocal(() => accountId = a.id),
-                          ),
-                      ]),
-                      SizedBox(height: AppSizer.sp12),
-                    ],
-                    CustomTextFormField(
-                      l10n.reasonLabel,
-                      isRequired: true,
-                      controller: c[0],
-                      maxLength: 300,
-                      textCapitalization: TextCapitalization.sentences,
-                      validator: (v) => (v ?? '').trim().isEmpty ? l10n.validationRequired : null,
-                      marginBottom: 0,
-                    ),
                   ],
-                ),
+                  CustomTextFormField(
+                    l10n.reasonLabel,
+                    isRequired: true,
+                    controller: c[0],
+                    maxLength: 300,
+                    textCapitalization: TextCapitalization.sentences,
+                    validator: (v) => (v ?? '').trim().isEmpty ? l10n.validationRequired : null,
+                    marginBottom: 0,
+                  ),
+                ],
               ),
             ),
-            actions: [
-              TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.actionBack)),
-              TextButton(
-                onPressed: () {
-                  if (key.currentState?.validate() ?? false) {
-                    Navigator.of(dialogContext).pop((c[0].text.trim(), accountId));
-                  }
-                },
-                child: Text(l10n.actionConfirm, style: const TextStyle(color: CustomColors.textCritcal)),
-              ),
-            ],
+            cancelButtonText: l10n.actionBack,
+            confirmButtonTheme: ExpandedButtonTheme.error,
+            onConfirmPressed: () {
+              if (key.currentState?.validate() ?? false) {
+                Navigator.of(dialogContext).pop((c[0].text.trim(), accountId));
+              }
+            },
           ),
         ),
       ),
@@ -501,37 +504,29 @@ class _SellViewState extends BaseStatefulState<SellView> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setLocal) => AlertDialog(
-          title: Text(l10n.cardPayoutTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(l10n.cardPayoutHint),
-                SizedBox(height: AppSizer.sp12),
-                MoneyField(
-                    label: l10n.cardPayoutReceived, isRequired: true, onChanged: (c) => setLocal(() => received = c)),
-                MoneyField(label: l10n.cardPayoutFee, onChanged: (c) => setLocal(() => fee = c)),
-                Text(l10n.cardPayoutInto, style: Theme.of(context).textTheme.labelMedium),
-                Wrap(spacing: AppSizer.sp8, children: [
-                  for (final a in banks)
-                    AppChoiceChip(
-                      label: Text(a.name),
-                      selected: a.id == accountId,
-                      onSelected: (_) => setLocal(() => accountId = a.id),
-                    ),
-                ]),
-              ],
-            ),
+        builder: (dialogContext, setLocal) => AppAlertDialog(
+          title: l10n.cardPayoutTitle,
+          description: l10n.cardPayoutHint,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MoneyField(
+                  label: l10n.cardPayoutReceived, isRequired: true, onChanged: (c) => setLocal(() => received = c)),
+              MoneyField(label: l10n.cardPayoutFee, onChanged: (c) => setLocal(() => fee = c)),
+              Text(l10n.cardPayoutInto, style: Theme.of(context).textTheme.labelMedium),
+              Wrap(spacing: AppSizer.sp8, children: [
+                for (final a in banks)
+                  AppChoiceChip(
+                    label: Text(a.name),
+                    selected: a.id == accountId,
+                    onSelected: (_) => setLocal(() => accountId = a.id),
+                  ),
+              ]),
+            ],
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.actionCancel)),
-            TextButton(
-              onPressed: received + fee > 0 && accountId != null ? () => Navigator.of(dialogContext).pop(true) : null,
-              child: Text(l10n.actionSave),
-            ),
-          ],
+          confirmButtonText: l10n.actionSave,
+          confirmEnabled: received + fee > 0 && accountId != null,
         ),
       ),
     );

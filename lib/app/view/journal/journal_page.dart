@@ -13,13 +13,14 @@ import '../../viewmodel/company/company_view_model.dart';
 import '../../viewmodel/journal/journal_view_model.dart';
 import '../base_stateful_page.dart';
 import '../widgets/app_date_picker.dart';
-import '../widgets/app_dialog.dart';
 import 'journal_entry_form_page.dart';
 import 'widgets/entry_labels.dart';
 import 'widgets/journal_entry_card.dart';
 import '../reports/widgets/export_pdf_button.dart';
 import '../../utils/report_pdf.dart';
 import '../widgets/app_choice_chip.dart';
+import '../widgets/alert_dialog.dart';
+import '../widgets/expanded_button.dart';
 
 class JournalPage extends BaseStatefulPage {
   const JournalPage({super.key});
@@ -131,21 +132,26 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
       if (!mounted) return;
       final choice = await showDialog<String>(
         context: context,
-        builder: (dialogContext) => AppDialog.alert(
-          dialogContext,
+        builder: (dialogContext) => AppAlertDialog(
           title: l10n.reverseEntryTitle(formatEntryNo(no)),
-          content: l10n.reverseEntryMessage(date),
+          description: l10n.reverseEntryMessage(date),
           actions: [
-            TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(l10n.actionCancel)),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop('date'),
-              child: Text(l10n.actionChangeDate),
-            ),
-            TextButton(
+            ExpandedButton(
+              theme: ExpandedButtonTheme.primary,
+              title: l10n.actionReverse,
               onPressed: () => Navigator.of(dialogContext).pop('ok'),
-              child: Text(l10n.actionReverse),
+            ),
+            ExpandedButton(
+              showBorder: true,
+              theme: ExpandedButtonTheme.normal,
+              title: l10n.actionChangeDate,
+              onPressed: () => Navigator.of(dialogContext).pop('date'),
+            ),
+            ExpandedButton(
+              showBorder: true,
+              theme: ExpandedButtonTheme.normal,
+              title: l10n.actionCancel,
+              onPressed: () => Navigator.of(dialogContext).pop(),
             ),
           ],
         ),
@@ -172,19 +178,10 @@ class _JournalPageState extends BaseStatefulState<JournalPage> {
   Future<bool> _confirm(String title, String message, String action) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AppDialog.alert(
-        dialogContext,
+      builder: (dialogContext) => AppAlertDialog(
         title: title,
-        content: message,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(context.l10n.actionCancel),
-          ),
-          TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(action)),
-        ],
+        description: message,
+        confirmButtonText: action,
       ),
     );
     return ok ?? false;

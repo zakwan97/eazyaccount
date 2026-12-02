@@ -58,11 +58,22 @@ class PosViewModel extends BaseViewModel {
       notify(failed);
       return;
     }
+    final active = [for (final p in products.data ?? const <ProductModel>[]) if (p.isActive) p];
+    // The menu may have changed under an open order: drop products that are
+    // now inactive and take the current name and price for the rest.
+    final byId = {for (final p in active) p.id: p};
+    final cart = [
+      for (final l in _state.cart)
+        if (byId[l.product.id] case final p?) CartLine(product: p, qty: l.qty),
+    ];
+    final subtotal = cart.fold(0, (s, l) => s + l.total);
     _state = _state.copyWith(
       categories: [for (final c in categories.data ?? const <ProductCategoryModel>[]) if (c.isActive) c],
-      products: [for (final p in products.data ?? const <ProductModel>[]) if (p.isActive) p],
+      products: active,
       methods: [for (final m in methods.data ?? const <PaymentMethodModel>[]) if (m.isActive) m],
       accounts: accounts.data,
+      cart: cart,
+      discount: _state.discount.clamp(0, subtotal),
     );
     await loadToday();
   }

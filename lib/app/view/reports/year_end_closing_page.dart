@@ -12,10 +12,10 @@ import '../../viewmodel/company/company_view_model.dart';
 import '../../viewmodel/report/trial_balance_view_model.dart';
 import '../../viewmodel/report/year_end_closing_view_model.dart';
 import '../base_stateful_page.dart';
-import '../widgets/app_dialog.dart';
 import '../widgets/form_fields.dart';
 import 'trial_balance_page.dart';
 import 'widgets/report_widgets.dart';
+import '../widgets/alert_dialog.dart';
 
 /// Preview and post the year-end closing entries, then lock the year.
 class YearEndClosingPage extends BaseStatefulPage {
@@ -63,17 +63,11 @@ class _YearEndClosingPageState extends BaseStatefulState<YearEndClosingPage> {
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AppDialog.alert(
-        dialogContext,
+      builder: (dialogContext) => AppAlertDialog(
         title: l10n.closeYearConfirmTitle,
-        content: l10n.closeYearConfirmMessage(year.start, year.end),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.actionCancel)),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.actionCloseYear, style: const TextStyle(color: CustomColors.textCritcal)),
-          ),
-        ],
+        description: l10n.closeYearConfirmMessage(year.start, year.end),
+        confirmButtonText: l10n.actionCloseYear,
+        confirmButtonTheme: ExpandedButtonTheme.error,
       ),
     );
     if (ok != true || !mounted) return;
@@ -249,17 +243,23 @@ class _YearEndClosingPageState extends BaseStatefulState<YearEndClosingPage> {
     required String? value,
     required ValueChanged<String> onChanged,
   }) =>
-      DropdownButtonFormField<String>(
-        key: ValueKey('$label-$value-${accounts.length}'),
-        initialValue: accounts.any((a) => a.id == value) ? value : null,
-        isExpanded: true,
-        decoration: appInputDecoration(label: label),
-        items: [
-          for (final a in accounts)
-            DropdownMenuItem(value: a.id, child: Text('${a.code}  ${a.name}', overflow: TextOverflow.ellipsis)),
-        ],
-        onChanged: (id) {
-          if (id != null) onChanged(id);
-        },
+      LabeledField(
+        label,
+        isRequired: true,
+        marginBottom: 0,
+        child: DropdownButtonFormField<String>(
+          key: ValueKey('$label-$value-${accounts.length}'),
+          initialValue: accounts.any((a) => a.id == value) ? value : null,
+          isExpanded: true,
+          style: appFieldTextStyle(context),
+          decoration: appInputDecoration(),
+          items: [
+            for (final a in accounts)
+              DropdownMenuItem(value: a.id, child: Text('${a.code}  ${a.name}', overflow: TextOverflow.ellipsis)),
+          ],
+          onChanged: (id) {
+            if (id != null) onChanged(id);
+          },
+        ),
       );
 }

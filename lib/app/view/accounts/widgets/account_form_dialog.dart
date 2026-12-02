@@ -11,6 +11,7 @@ import '../../widgets/custom_text_form_field.dart';
 import '../../widgets/form_fields.dart';
 import 'account_labels.dart';
 import 'account_template_picker.dart';
+import '../../widgets/alert_dialog.dart';
 
 /// Create or edit an account. Saves through [ChartOfAccountsViewModel] and
 /// stays open on failure so the input isn't lost. Pops `true` when saved.
@@ -162,162 +163,127 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
     final gap = SizedBox(height: AppSizer.sp16);
     final error = _error;
 
-    return AlertDialog(
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSizer.sp16)),
-      title: Text(
-        _isEdit ? l10n.editAccountTitle : l10n.addAccountTitle,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: CustomColors.textDefault,
-              fontWeight: FontWeight.w700,
-            ),
-      ),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 320, maxWidth: 480),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (error != null) ...[
-                  Container(
-                    padding: EdgeInsets.all(AppSizer.sp12),
-                    decoration: BoxDecoration(
-                      color: CustomColors.surfaceCriticalSubdued,
-                      borderRadius: BorderRadius.circular(AppSizer.sp8),
-                      border: Border.all(color: CustomColors.lightRedBorder),
+    return AppAlertDialog(
+      title: _isEdit ? l10n.editAccountTitle : l10n.addAccountTitle,
+      errorText: error,
+      minWidth: 320,
+      isLoading: isSaving,
+      confirmButtonText: l10n.actionSave,
+      onConfirmPressed: _save,
+      onCancelPressed: () => Navigator.of(context).pop(false),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_isSystem) ...[
+              Container(
+                padding: EdgeInsets.all(AppSizer.sp12),
+                decoration: BoxDecoration(
+                  color: CustomColors.surfaceWarningSubdued,
+                  borderRadius: BorderRadius.circular(AppSizer.sp8),
+                ),
+                child: Text(l10n.systemAccountNotice, style: Theme.of(context).textTheme.labelMedium),
+              ),
+              gap,
+            ],
+            if (!_isEdit) ...[
+              OutlinedButton.icon(
+                onPressed: isSaving ? null : _pickTemplate,
+                icon: const Icon(Icons.list_alt),
+                label: Text(l10n.actionPickFromList),
+              ),
+              gap,
+            ],
+            LabeledField(
+              l10n.accountGroupLabel,
+              isRequired: true,
+              child: DropdownButtonFormField<AccountSubtype>(
+                key: ValueKey(_subtype),
+                initialValue: _subtype,
+                isExpanded: true,
+                decoration: appInputDecoration(),
+                style: appFieldTextStyle(context),
+                items: [
+                  for (final s in _subtypeOptions)
+                    DropdownMenuItem(
+                      value: s,
+                      child: Text('${s.type.label(context)} · ${s.label(context)}', overflow: TextOverflow.ellipsis),
                     ),
-                    child: Text(error,
-                        style:
-                            const TextStyle(color: CustomColors.textCritcal)),
-                  ),
-                  gap,
                 ],
-                if (_isSystem) ...[
-                  Container(
-                    padding: EdgeInsets.all(AppSizer.sp12),
-                    decoration: BoxDecoration(
-                      color: CustomColors.surfaceWarningSubdued,
-                      borderRadius: BorderRadius.circular(AppSizer.sp8),
-                    ),
-                    child: Text(l10n.systemAccountNotice, style: Theme.of(context).textTheme.labelMedium),
-                  ),
-                  gap,
-                ],
-                if (!_isEdit) ...[
-                  OutlinedButton.icon(
-                    onPressed: isSaving ? null : _pickTemplate,
-                    icon: const Icon(Icons.list_alt),
-                    label: Text(l10n.actionPickFromList),
-                  ),
-                  gap,
-                ],
-                LabeledField(
-                  l10n.accountGroupLabel,
-                  isRequired: true,
-                  child: DropdownButtonFormField<AccountSubtype>(
-                    key: ValueKey(_subtype),
-                    initialValue: _subtype,
-                    isExpanded: true,
-                    decoration: appInputDecoration(),
-                    style: Theme.of(context).textTheme.labelLarge,
-                    items: [
-                      for (final s in _subtypeOptions)
-                        DropdownMenuItem(
-                          value: s,
-                          child: Text('${s.type.label(context)} · ${s.label(context)}', overflow: TextOverflow.ellipsis),
-                        ),
-                    ],
-                    onChanged: locked ? null : (s) => s == null ? null : _setSubtype(s),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(top: AppSizer.sp4, bottom: AppSizer.sp12, left: AppSizer.sp4),
-                  child: Text(_subtype.section(context), style: secondary),
-                ),
-                CustomTextFormField(
-                  l10n.accountCodeLabel,
-                  isRequired: true,
-                  controller: _code,
-                  focusNode: _codeFocus,
-                  nextFocusNode: _nameFocus,
-                  autoCorrect: false,
-                  textInputAction: TextInputAction.next,
-                  maxLength: 20,
-                  validator: Validators.code(context),
-                  marginBottom: AppSizer.sp8,
-                ),
-                CustomTextFormField(
-                  l10n.accountNameLabel,
-                  isRequired: true,
-                  controller: _name,
-                  focusNode: _nameFocus,
-                  nextFocusNode: _descriptionFocus,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  maxLength: 200,
-                  validator: Validators.required(context),
-                  marginBottom: AppSizer.sp8,
-                ),
-                CustomTextFormField(
-                  l10n.descriptionLabel,
-                  showOptional: true,
-                  controller: _description,
-                  focusNode: _descriptionFocus,
-                  textCapitalization: TextCapitalization.sentences,
-                  maxLines: 2,
-                  maxLength: 500,
-                  marginBottom: 0,
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: _isContra,
-                  activeThumbColor: CustomColors.actionPrimaryDefault,
-                  title: Text(l10n.contraAccountLabel),
-                  subtitle:
-                      Text(l10n.normalBalanceHint(normalSide.label(context))),
-                  onChanged:
-                      locked ? null : (v) => setState(() => _isContra = v),
-                ),
-                if (_subtype == AccountSubtype.currentAsset)
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _isCash,
-                    activeThumbColor: CustomColors.actionPrimaryDefault,
-                    title: Text(l10n.isCashLabel),
-                    subtitle: Text(l10n.isCashHint),
-                    onChanged: locked ? null : (v) => setState(() => _isCash = v),
-                  ),
-                if (_isEdit && !_isSystem)
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _isActive,
-                    activeThumbColor: CustomColors.actionPrimaryDefault,
-                    title: Text(l10n.activeLabel),
-                    onChanged:
-                        isSaving ? null : (v) => setState(() => _isActive = v),
-                  ),
-              ],
+                onChanged: locked ? null : (s) => s == null ? null : _setSubtype(s),
+              ),
             ),
-          ),
+            Padding(
+              padding: EdgeInsets.only(top: AppSizer.sp4, bottom: AppSizer.sp12, left: AppSizer.sp4),
+              child: Text(_subtype.section(context), style: secondary),
+            ),
+            CustomTextFormField(
+              l10n.accountCodeLabel,
+              isRequired: true,
+              controller: _code,
+              focusNode: _codeFocus,
+              nextFocusNode: _nameFocus,
+              autoCorrect: false,
+              textInputAction: TextInputAction.next,
+              maxLength: 20,
+              validator: Validators.code(context),
+              marginBottom: AppSizer.sp8,
+            ),
+            CustomTextFormField(
+              l10n.accountNameLabel,
+              isRequired: true,
+              controller: _name,
+              focusNode: _nameFocus,
+              nextFocusNode: _descriptionFocus,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+              maxLength: 200,
+              validator: Validators.required(context),
+              marginBottom: AppSizer.sp8,
+            ),
+            CustomTextFormField(
+              l10n.descriptionLabel,
+              showOptional: true,
+              controller: _description,
+              focusNode: _descriptionFocus,
+              textCapitalization: TextCapitalization.sentences,
+              maxLines: 2,
+              maxLength: 500,
+              marginBottom: 0,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _isContra,
+              activeThumbColor: CustomColors.actionPrimaryDefault,
+              title: Text(l10n.contraAccountLabel),
+              subtitle:
+                  Text(l10n.normalBalanceHint(normalSide.label(context))),
+              onChanged:
+                  locked ? null : (v) => setState(() => _isContra = v),
+            ),
+            if (_subtype == AccountSubtype.currentAsset)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _isCash,
+                activeThumbColor: CustomColors.actionPrimaryDefault,
+                title: Text(l10n.isCashLabel),
+                subtitle: Text(l10n.isCashHint),
+                onChanged: locked ? null : (v) => setState(() => _isCash = v),
+              ),
+            if (_isEdit && !_isSystem)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _isActive,
+                activeThumbColor: CustomColors.actionPrimaryDefault,
+                title: Text(l10n.activeLabel),
+                onChanged:
+                    isSaving ? null : (v) => setState(() => _isActive = v),
+              ),
+          ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: isSaving ? null : () => Navigator.of(context).pop(false),
-          child: Text(l10n.actionCancel),
-        ),
-        TextButton(
-          onPressed: isSaving ? null : _save,
-          child: isSaving
-              ? SizedBox.square(
-                  dimension: AppSizer.sp18,
-                  child: const CircularProgressIndicator(strokeWidth: 2))
-              : Text(l10n.actionSave),
-        ),
-      ],
     );
   }
 }

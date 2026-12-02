@@ -12,6 +12,7 @@ import '../../utils/responsive.dart';
 import '../../viewmodel/company/company_view_model.dart';
 import '../../viewmodel/shop/payment_methods_view_model.dart';
 import '../base_stateful_page.dart';
+import '../widgets/form_fields.dart';
 import 'widgets/shop_labels.dart';
 
 /// Payment methods: on/off, and which account each one's money lands in.
@@ -101,7 +102,7 @@ class _PaymentMethodsPageState extends BaseStatefulState<PaymentMethodsPage> {
                       isExpanded: true,
                       value: state.accounts.any((a) => a.id == m.accountId) ? m.accountId : null,
                       underline: const SizedBox.shrink(),
-                      style: textTheme.labelMedium,
+                      style: appFieldTextStyle(context),
                       items: [
                         for (final a in state.accounts)
                           DropdownMenuItem(value: a.id, child: Text(a.name, overflow: TextOverflow.ellipsis)),

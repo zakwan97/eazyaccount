@@ -11,11 +11,11 @@ import '../../utils/responsive.dart';
 import '../../viewmodel/accounts/chart_of_accounts_view_model.dart';
 import '../../viewmodel/company/company_view_model.dart';
 import '../base_stateful_page.dart';
-import '../widgets/app_dialog.dart';
 import '../widgets/custom_text_form_field.dart';
 import 'widgets/account_form_dialog.dart';
 import 'widgets/account_labels.dart';
 import 'widgets/account_tile.dart';
+import '../widgets/alert_dialog.dart';
 
 class ChartOfAccountsPage extends BaseStatefulPage {
   const ChartOfAccountsPage({super.key});
@@ -90,20 +90,11 @@ class _ChartOfAccountsPageState extends BaseStatefulState<ChartOfAccountsPage> {
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AppDialog.alert(
-        dialogContext,
+      builder: (dialogContext) => AppAlertDialog(
         title: l10n.deleteAccountTitle,
-        content: l10n.deleteAccountMessage(account.code, account.name),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.actionCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.actionDelete, style: const TextStyle(color: CustomColors.textCritcal)),
-          ),
-        ],
+        description: l10n.deleteAccountMessage(account.code, account.name),
+        confirmButtonText: l10n.actionDelete,
+        confirmButtonTheme: ExpandedButtonTheme.error,
       ),
     );
     return ok ?? false;

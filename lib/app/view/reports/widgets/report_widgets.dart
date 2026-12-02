@@ -18,7 +18,8 @@ String formatBalance(BuildContext context, int balance) {
   return '$amount ${balance > 0 ? context.l10n.drShort : context.l10n.crShort}';
 }
 
-/// Tappable date shown like a text field.
+/// Tappable date shown like a text field, labelled above like the other
+/// form fields.
 class DateField extends StatelessWidget {
   const DateField({
     required this.label,
@@ -26,10 +27,12 @@ class DateField extends StatelessWidget {
     required this.onChanged,
     this.firstDate,
     this.lastDate,
+    this.isRequired = false,
     super.key,
   });
 
   final String label;
+  final bool isRequired;
   final DateTime value;
   final ValueChanged<DateTime> onChanged;
   final DateTime? firstDate;
@@ -38,20 +41,25 @@ class DateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toLanguageTag();
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppSizer.sp8),
-      onTap: () async {
-        final picked = await showAppDatePicker(
-          context,
-          initialDate: value,
-          firstDate: firstDate,
-          lastDate: lastDate,
-        );
-        if (picked != null) onChanged(picked);
-      },
-      child: InputDecorator(
-        decoration: appInputDecoration(label: label, suffixIcon: const Icon(Icons.calendar_today_outlined)),
-        child: Text(DateFormat.yMMMd(locale).format(value), style: Theme.of(context).textTheme.labelLarge),
+    return LabeledField(
+      label,
+      isRequired: isRequired,
+      marginBottom: 0,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSizer.sp8),
+        onTap: () async {
+          final picked = await showAppDatePicker(
+            context,
+            initialDate: value,
+            firstDate: firstDate,
+            lastDate: lastDate,
+          );
+          if (picked != null) onChanged(picked);
+        },
+        child: InputDecorator(
+          decoration: appInputDecoration(suffixIcon: const Icon(Icons.calendar_today_outlined)),
+          child: Text(DateFormat.yMMMd(locale).format(value), style: Theme.of(context).textTheme.labelLarge),
+        ),
       ),
     );
   }
@@ -238,25 +246,30 @@ class FiscalPeriodSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final index = years.indexOf(year);
-    final dropdown = DropdownButtonFormField<int>(
-      // initialValue is read once; the key rebuilds it when the year changes.
-      key: ValueKey(year.start),
-      initialValue: index < 0 ? null : index,
-      isExpanded: true,
-      decoration: appInputDecoration(label: l10n.fiscalYearLabel),
-      items: [
-        for (final (i, y) in years.indexed)
-          DropdownMenuItem(
-            value: i,
-            child: Text(
-              [l10n.fiscalYearRange(y.start, y.end), if (y.isClosed) l10n.closedTag].join(' · '),
-              overflow: TextOverflow.ellipsis,
+    final dropdown = LabeledField(
+      l10n.fiscalYearLabel,
+      marginBottom: 0,
+      child: DropdownButtonFormField<int>(
+        // initialValue is read once; the key rebuilds it when the year changes.
+        key: ValueKey(year.start),
+        initialValue: index < 0 ? null : index,
+        isExpanded: true,
+        style: appFieldTextStyle(context),
+        decoration: appInputDecoration(),
+        items: [
+          for (final (i, y) in years.indexed)
+            DropdownMenuItem(
+              value: i,
+              child: Text(
+                [l10n.fiscalYearRange(y.start, y.end), if (y.isClosed) l10n.closedTag].join(' · '),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-      ],
-      onChanged: (i) {
-        if (i != null && i != index) onYear(years[i]);
-      },
+        ],
+        onChanged: (i) {
+          if (i != null && i != index) onYear(years[i]);
+        },
+      ),
     );
     final asOf = this.asOf;
     final onAsOf = this.onAsOf;

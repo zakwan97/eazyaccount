@@ -170,7 +170,7 @@ class _CompanySetupPageState extends BaseStatefulState<CompanySetupPage> {
                   child: DropdownButtonFormField<int>(
                     initialValue: _startMonth,
                     decoration: appInputDecoration(),
-                    style: Theme.of(context).textTheme.labelLarge,
+                    style: appFieldTextStyle(context),
                     items: [
                       for (var m = 1; m <= 12; m++)
                         DropdownMenuItem(

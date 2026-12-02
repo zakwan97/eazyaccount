@@ -16,6 +16,7 @@ import '../widgets/accounting_entry_panel.dart';
 import '../widgets/form_fields.dart';
 import '../widgets/money_field.dart';
 import '../widgets/app_choice_chip.dart';
+import '../widgets/alert_dialog.dart';
 
 /// The order and its payment: change quantities, discount, pay with one
 /// method or split, cash given and change. Completing records the sale,
@@ -59,9 +60,12 @@ class _CheckoutPageState extends BaseStatefulState<CheckoutPage> {
     final l10n = context.l10n;
     await showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AppAlertDialog(
         icon: const Icon(Icons.check_circle, color: CustomColors.textSuccess, size: 48),
-        title: Text(l10n.saleDoneTitle(sale.saleNo)),
+        title: l10n.saleDoneTitle(sale.saleNo),
+        showCancelButton: false,
+        confirmButtonText: l10n.posNewSale,
+        onConfirmPressed: () => Navigator.of(dialogContext).pop(),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -74,9 +78,6 @@ class _CheckoutPageState extends BaseStatefulState<CheckoutPage> {
               ),
           ],
         ),
-        actions: [
-          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(l10n.posNewSale)),
-        ],
       ),
     );
     if (mounted) Navigator.of(context).pop();
