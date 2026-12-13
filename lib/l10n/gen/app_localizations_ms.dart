@@ -2373,4 +2373,153 @@ class AppLocalizationsMs extends AppLocalizations {
   @override
   String get guidedNoAccounts =>
       'Belum ada akaun yang sesuai. Tambah dalam Carta Akaun dahulu.';
+
+  @override
+  String get accountPendingTitle => 'Menunggu kelulusan';
+
+  @override
+  String get accountPendingMessage =>
+      'Akaun anda sudah sedia. Admin perlu meluluskannya sebelum anda boleh menggunakan aplikasi. Tekan Muat semula selepas diluluskan.';
+
+  @override
+  String get accountDisabledTitle => 'Akaun dinyahaktifkan';
+
+  @override
+  String get accountDisabledMessage =>
+      'Admin telah menyahaktifkan akaun anda. Hubungi admin jika anda rasa ini satu kesilapan.';
+
+  @override
+  String accountDisabledReason(String reason) {
+    return 'Sebab: $reason';
+  }
+
+  @override
+  String get accountLoadFailed =>
+      'Tidak dapat menyemak akaun anda. Semak sambungan dan cuba lagi.';
+
+  @override
+  String get actionRefresh => 'Muat semula';
+
+  @override
+  String get usersTitle => 'Pengguna';
+
+  @override
+  String get usersSubtitle =>
+      'Luluskan pendaftaran dan pilih siapa boleh menggunakan aplikasi';
+
+  @override
+  String get userStatusPending => 'Menunggu';
+
+  @override
+  String get userStatusActive => 'Aktif';
+
+  @override
+  String get userStatusDisabled => 'Dinyahaktif';
+
+  @override
+  String get usersSearchHint => 'Cari mengikut e-mel atau nama';
+
+  @override
+  String get usersEmpty => 'Tiada pengguna di sini.';
+
+  @override
+  String get userNoShop => 'Belum ada kedai';
+
+  @override
+  String userSignedUp(String date) {
+    return 'Mendaftar $date';
+  }
+
+  @override
+  String get adminBadge => 'Admin';
+
+  @override
+  String get actionApprove => 'Luluskan';
+
+  @override
+  String get actionDisableUser => 'Nyahaktifkan';
+
+  @override
+  String get actionEnableUser => 'Aktifkan semula';
+
+  @override
+  String get actionMakeAdmin => 'Jadikan admin';
+
+  @override
+  String get actionRemoveAdmin => 'Buang admin';
+
+  @override
+  String approveUserTitle(String email) {
+    return 'Luluskan $email?';
+  }
+
+  @override
+  String get approveUserMessage =>
+      'Mereka boleh log masuk dan mencipta atau menyertai kedai.';
+
+  @override
+  String disableUserTitle(String email) {
+    return 'Nyahaktifkan $email?';
+  }
+
+  @override
+  String get disableUserMessage =>
+      'Mereka masih boleh log masuk, tetapi tidak akan melihat sebarang data kedai sehingga anda mengaktifkan akaun semula.';
+
+  @override
+  String get disableReasonLabel => 'Sebab (dipaparkan kepada mereka)';
+
+  @override
+  String enableUserTitle(String email) {
+    return 'Aktifkan semula $email?';
+  }
+
+  @override
+  String makeAdminTitle(String email) {
+    return 'Jadikan $email admin?';
+  }
+
+  @override
+  String get makeAdminMessage =>
+      'Admin boleh meluluskan, menyahaktifkan dan mengurus semua akaun.';
+
+  @override
+  String removeAdminTitle(String email) {
+    return 'Buang admin daripada $email?';
+  }
+
+  @override
+  String get errorCannotChangeSelf =>
+      'Anda tidak boleh menukar akaun anda sendiri di sini. Minta admin lain.';
+
+  @override
+  String get errorAccountNotActive => 'Akaun ini belum diluluskan.';
+
+  @override
+  String get adminHomeTitle => 'Apa yang anda mahu lakukan?';
+
+  @override
+  String get adminApproveUsers => 'Luluskan pengguna';
+
+  @override
+  String get adminApproveUsersHint => 'Luluskan atau tolak pendaftaran baharu';
+
+  @override
+  String get adminEnterDashboard => 'Masuk papan pemuka';
+
+  @override
+  String get adminEnterDashboardHint =>
+      'Gunakan aplikasi perakaunan seperti biasa';
+
+  @override
+  String adminPendingCount(String count) {
+    return '$count menunggu';
+  }
+
+  @override
+  String get adminMenuTitle => 'Menu admin';
+
+  @override
+  String get adminMenuSubtitle =>
+      'Kembali untuk meluluskan pengguna atau ke papan pemuka';
 }

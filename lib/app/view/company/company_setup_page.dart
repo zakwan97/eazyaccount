@@ -7,6 +7,7 @@ import '../../model/network/error_model.dart';
 import '../../model/network/my_response.dart';
 import '../../utils/app_sizer.dart';
 import '../../utils/constant.dart';
+import '../../viewmodel/admin/account_view_model.dart';
 import '../../viewmodel/auth/auth_view_model.dart';
 import '../../viewmodel/company/company_view_model.dart';
 import '../base_stateful_page.dart';
@@ -49,6 +50,13 @@ class _CompanySetupPageState extends BaseStatefulState<CompanySetupPage> {
   PreferredSizeWidget? appbar() => AppBar(
         title: Text(context.l10n.companySetupTitle),
         actions: [
+          // An admin without a shop of their own can go back to the admin menu.
+          if (context.read<AccountViewModel>().isAdmin)
+            IconButton(
+              tooltip: context.l10n.adminMenuTitle,
+              icon: const Icon(Icons.admin_panel_settings_outlined),
+              onPressed: () => context.read<AccountViewModel>().backToAdminMenu(),
+            ),
           if (!context.read<AuthViewModel>().skipLogin)
             TextButton(
               onPressed: () => context.read<AuthViewModel>().logout(),

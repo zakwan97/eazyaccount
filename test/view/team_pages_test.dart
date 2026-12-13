@@ -8,12 +8,14 @@ import 'package:upsi_accounting/app/view/company/company_setup_page.dart';
 import 'package:upsi_accounting/app/view/journal/guided_entry_page.dart';
 import 'package:upsi_accounting/app/view/team/audit_log_page.dart';
 import 'package:upsi_accounting/app/view/team/members_page.dart';
+import 'package:upsi_accounting/app/viewmodel/admin/account_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/auth/auth_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/company/company_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/journal/guided_entry_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/team/audit_log_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/team/members_view_model.dart';
 
+import '../viewmodel/admin_view_models_test.dart' show FakeAdminRepository;
 import '../viewmodel/auth_and_company_view_model_test.dart' show FakeAuthRepository, FakeCompanyRepository;
 import '../viewmodel/chart_of_accounts_view_model_test.dart' show FakeAccountRepository;
 import '../viewmodel/journal_view_models_test.dart' show FakeJournalRepository;
@@ -35,6 +37,7 @@ Future<CompanyViewModel> _pump(WidgetTester tester, Widget home, {CompanyViewMod
   await c.load();
   await tester.pumpWidget(MultiProvider(
     providers: [
+      ChangeNotifierProvider(create: (_) => AccountViewModel(repository: FakeAdminRepository())),
       ChangeNotifierProvider.value(value: c),
       ChangeNotifierProvider(create: (_) => AuthViewModel(repository: FakeAuthRepository())),
     ],

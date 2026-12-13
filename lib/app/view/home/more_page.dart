@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../model/company/company_model.dart';
+import '../../viewmodel/admin/account_view_model.dart';
 import '../../viewmodel/company/company_view_model.dart';
 import '../base_stateful_page.dart';
 import '../profile/profile_page.dart';
@@ -32,6 +33,7 @@ class _MorePageState extends BaseStatefulState<MorePage> {
     final l10n = context.l10n;
     final role = context.select<CompanyViewModel, MemberRole>((vm) => vm.state.role);
     final seesShop = role != MemberRole.cashier && role != MemberRole.inventoryStaff;
+    final isAdmin = context.select<AccountViewModel, bool>((vm) => vm.isAdmin);
     return HubList(sections: [
       (
         null,
@@ -83,6 +85,13 @@ class _MorePageState extends BaseStatefulState<MorePage> {
               title: l10n.auditTitle,
               subtitle: l10n.auditSubtitle,
               onTap: () => AuditLogPage.open(context),
+            ),
+          if (isAdmin)
+            (
+              icon: Icons.admin_panel_settings_outlined,
+              title: l10n.adminMenuTitle,
+              subtitle: l10n.adminMenuSubtitle,
+              onTap: () => context.read<AccountViewModel>().backToAdminMenu(),
             ),
           (
             icon: Icons.person_outline,

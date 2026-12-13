@@ -7,10 +7,11 @@ import '../../model/network/my_response.dart';
 import '../../utils/app_sizer.dart';
 import '../../utils/constant.dart';
 import '../../viewmodel/auth/auth_view_model.dart';
-import '../company/company_gate.dart';
+import 'account_gate.dart';
 import 'login_page.dart';
 
-/// App root: login while signed out, otherwise the company flow.
+/// App root: login while signed out, otherwise the account check
+/// ([AccountGate]) and then the company flow.
 ///
 /// Swapping the child on sign-in/out also drops every page state below it,
 /// so nothing from the previous user stays on screen.
@@ -34,7 +35,7 @@ class _AuthGateState extends State<AuthGate> {
   @override
   Widget build(BuildContext context) {
     final isSignedIn = context.select<AuthViewModel, bool>((vm) => vm.isSignedIn);
-    if (isSignedIn) return const CompanyGate();
+    if (isSignedIn) return const AccountGate();
     return context.read<AuthViewModel>().skipLogin ? const _AutoSignInPage() : const LoginPage();
   }
 }

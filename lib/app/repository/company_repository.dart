@@ -32,6 +32,7 @@ class CompanyRepository {
       if (error is PostgrestException) {
         if (error.message == 'invalid_invite') return MyResponse.error(S.current.errorInvalidInvite);
         if (error.message == 'already_has_company') return MyResponse.error(S.current.errorAlreadyHasCompany);
+        if (error.message == 'account_not_active') return MyResponse.error(S.current.errorAccountNotActive);
       }
       return MyResponse.error(error ?? S.current.errorGeneric);
     }
@@ -55,6 +56,9 @@ class CompanyRepository {
       final error = res.error;
       if (error is PostgrestException && error.message == 'already_has_company') {
         return MyResponse.error(S.current.errorAlreadyHasCompany);
+      }
+      if (error is PostgrestException && error.message == 'account_not_active') {
+        return MyResponse.error(S.current.errorAccountNotActive);
       }
       return MyResponse.error(error ?? S.current.errorGeneric);
     }

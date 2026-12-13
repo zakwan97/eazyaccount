@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../config/app_config.dart';
 import '../../model/company/company_model.dart';
 import '../../utils/app_sizer.dart';
 import '../../utils/constant.dart';
@@ -35,7 +36,12 @@ class _HomeShellState extends State<HomeShell> {
 
   /// The tabs a role sees: a cashier sells, inventory staff look after
   /// stock, everyone gets More.
-  static List<_Tab> _tabsFor(MemberRole role) => switch (role) {
+  static List<_Tab> _tabsFor(MemberRole role) => [
+        for (final t in _roleTabs(role))
+          if (t != _Tab.stock || AppConfig.stockEnabled) t,
+      ];
+
+  static List<_Tab> _roleTabs(MemberRole role) => switch (role) {
         MemberRole.cashier => const [_Tab.sell, _Tab.more],
         MemberRole.inventoryStaff => const [_Tab.stock, _Tab.more],
         MemberRole.viewer || MemberRole.unknown => const [_Tab.home, _Tab.spend, _Tab.stock, _Tab.more],
@@ -78,6 +84,10 @@ class _HomeShellState extends State<HomeShell> {
         for (final t in tabs) _visited.contains(t) ? KeyedSubtree(key: ValueKey(t), child: _page(t)) : const SizedBox.shrink(),
       ],
     );
+
+    // BottomNavigationBar and NavigationRail need at least two items; a role
+    // left with one tab (inventory staff while Stock is off) gets it bare.
+    if (tabs.length < 2) return Scaffold(body: content);
 
     return LayoutBuilder(
       builder: (context, constraints) {

@@ -2359,4 +2359,150 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get guidedNoAccounts =>
       'No suitable account yet. Add one in Chart of Accounts first.';
+
+  @override
+  String get accountPendingTitle => 'Waiting for approval';
+
+  @override
+  String get accountPendingMessage =>
+      'Your account is ready. An admin needs to approve it before you can use the app. Tap Refresh once they have.';
+
+  @override
+  String get accountDisabledTitle => 'Account disabled';
+
+  @override
+  String get accountDisabledMessage =>
+      'An admin has disabled your account. Contact them if you think this is a mistake.';
+
+  @override
+  String accountDisabledReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get accountLoadFailed =>
+      'Couldn\'t check your account. Check your connection and try again.';
+
+  @override
+  String get actionRefresh => 'Refresh';
+
+  @override
+  String get usersTitle => 'Users';
+
+  @override
+  String get usersSubtitle => 'Approve sign-ups and choose who can use the app';
+
+  @override
+  String get userStatusPending => 'Pending';
+
+  @override
+  String get userStatusActive => 'Active';
+
+  @override
+  String get userStatusDisabled => 'Disabled';
+
+  @override
+  String get usersSearchHint => 'Search by email or name';
+
+  @override
+  String get usersEmpty => 'No users here.';
+
+  @override
+  String get userNoShop => 'No shop yet';
+
+  @override
+  String userSignedUp(String date) {
+    return 'Signed up $date';
+  }
+
+  @override
+  String get adminBadge => 'Admin';
+
+  @override
+  String get actionApprove => 'Approve';
+
+  @override
+  String get actionDisableUser => 'Disable';
+
+  @override
+  String get actionEnableUser => 'Enable again';
+
+  @override
+  String get actionMakeAdmin => 'Make admin';
+
+  @override
+  String get actionRemoveAdmin => 'Remove admin';
+
+  @override
+  String approveUserTitle(String email) {
+    return 'Approve $email?';
+  }
+
+  @override
+  String get approveUserMessage =>
+      'They can sign in and create or join a shop.';
+
+  @override
+  String disableUserTitle(String email) {
+    return 'Disable $email?';
+  }
+
+  @override
+  String get disableUserMessage =>
+      'They can still sign in, but won\'t see any shop data until you enable the account again.';
+
+  @override
+  String get disableReasonLabel => 'Reason (shown to them)';
+
+  @override
+  String enableUserTitle(String email) {
+    return 'Enable $email again?';
+  }
+
+  @override
+  String makeAdminTitle(String email) {
+    return 'Make $email an admin?';
+  }
+
+  @override
+  String get makeAdminMessage =>
+      'Admins can approve, disable and manage every account.';
+
+  @override
+  String removeAdminTitle(String email) {
+    return 'Remove admin from $email?';
+  }
+
+  @override
+  String get errorCannotChangeSelf =>
+      'You can\'t change your own account here. Ask another admin.';
+
+  @override
+  String get errorAccountNotActive => 'This account isn\'t approved yet.';
+
+  @override
+  String get adminHomeTitle => 'What would you like to do?';
+
+  @override
+  String get adminApproveUsers => 'Approve users';
+
+  @override
+  String get adminApproveUsersHint => 'Approve or reject new sign-ups';
+
+  @override
+  String get adminEnterDashboard => 'Enter dashboard';
+
+  @override
+  String get adminEnterDashboardHint => 'Use the accounting app as normal';
+
+  @override
+  String adminPendingCount(String count) {
+    return '$count waiting';
+  }
+
+  @override
+  String get adminMenuTitle => 'Admin menu';
+
+  @override
+  String get adminMenuSubtitle => 'Go back to approving users or the dashboard';
 }

@@ -3979,6 +3979,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No suitable account yet. Add one in Chart of Accounts first.'**
   String get guidedNoAccounts;
+
+  /// No description provided for @accountPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get accountPendingTitle;
+
+  /// No description provided for @accountPendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is ready. An admin needs to approve it before you can use the app. Tap Refresh once they have.'**
+  String get accountPendingMessage;
+
+  /// No description provided for @accountDisabledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account disabled'**
+  String get accountDisabledTitle;
+
+  /// No description provided for @accountDisabledMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin has disabled your account. Contact them if you think this is a mistake.'**
+  String get accountDisabledMessage;
+
+  /// No description provided for @accountDisabledReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String accountDisabledReason(String reason);
+
+  /// No description provided for @accountLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check your account. Check your connection and try again.'**
+  String get accountLoadFailed;
+
+  /// No description provided for @actionRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get actionRefresh;
+
+  /// No description provided for @usersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get usersTitle;
+
+  /// No description provided for @usersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve sign-ups and choose who can use the app'**
+  String get usersSubtitle;
+
+  /// No description provided for @userStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get userStatusPending;
+
+  /// No description provided for @userStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get userStatusActive;
+
+  /// No description provided for @userStatusDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get userStatusDisabled;
+
+  /// No description provided for @usersSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by email or name'**
+  String get usersSearchHint;
+
+  /// No description provided for @usersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No users here.'**
+  String get usersEmpty;
+
+  /// No description provided for @userNoShop.
+  ///
+  /// In en, this message translates to:
+  /// **'No shop yet'**
+  String get userNoShop;
+
+  /// No description provided for @userSignedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up {date}'**
+  String userSignedUp(String date);
+
+  /// No description provided for @adminBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get adminBadge;
+
+  /// No description provided for @actionApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get actionApprove;
+
+  /// No description provided for @actionDisableUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get actionDisableUser;
+
+  /// No description provided for @actionEnableUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable again'**
+  String get actionEnableUser;
+
+  /// No description provided for @actionMakeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Make admin'**
+  String get actionMakeAdmin;
+
+  /// No description provided for @actionRemoveAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove admin'**
+  String get actionRemoveAdmin;
+
+  /// No description provided for @approveUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve {email}?'**
+  String approveUserTitle(String email);
+
+  /// No description provided for @approveUserMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'They can sign in and create or join a shop.'**
+  String get approveUserMessage;
+
+  /// No description provided for @disableUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable {email}?'**
+  String disableUserTitle(String email);
+
+  /// No description provided for @disableUserMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'They can still sign in, but won\'t see any shop data until you enable the account again.'**
+  String get disableUserMessage;
+
+  /// No description provided for @disableReasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (shown to them)'**
+  String get disableReasonLabel;
+
+  /// No description provided for @enableUserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable {email} again?'**
+  String enableUserTitle(String email);
+
+  /// No description provided for @makeAdminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make {email} an admin?'**
+  String makeAdminTitle(String email);
+
+  /// No description provided for @makeAdminMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins can approve, disable and manage every account.'**
+  String get makeAdminMessage;
+
+  /// No description provided for @removeAdminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove admin from {email}?'**
+  String removeAdminTitle(String email);
+
+  /// No description provided for @errorCannotChangeSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t change your own account here. Ask another admin.'**
+  String get errorCannotChangeSelf;
+
+  /// No description provided for @errorAccountNotActive.
+  ///
+  /// In en, this message translates to:
+  /// **'This account isn\'t approved yet.'**
+  String get errorAccountNotActive;
+
+  /// No description provided for @adminHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to do?'**
+  String get adminHomeTitle;
+
+  /// No description provided for @adminApproveUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve users'**
+  String get adminApproveUsers;
+
+  /// No description provided for @adminApproveUsersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve or reject new sign-ups'**
+  String get adminApproveUsersHint;
+
+  /// No description provided for @adminEnterDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter dashboard'**
+  String get adminEnterDashboard;
+
+  /// No description provided for @adminEnterDashboardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the accounting app as normal'**
+  String get adminEnterDashboardHint;
+
+  /// No description provided for @adminPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting'**
+  String adminPendingCount(String count);
+
+  /// No description provided for @adminMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin menu'**
+  String get adminMenuTitle;
+
+  /// No description provided for @adminMenuSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back to approving users or the dashboard'**
+  String get adminMenuSubtitle;
 }
 
 class _AppLocalizationsDelegate

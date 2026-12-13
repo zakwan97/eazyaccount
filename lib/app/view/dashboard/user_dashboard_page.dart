@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../config/app_config.dart';
 import '../../model/company/company_model.dart';
 import '../../model/journal/journal_entry_model.dart';
 import '../../model/network/error_model.dart';
@@ -266,7 +267,7 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
                 icon: const Icon(Icons.receipt_long_outlined),
                 label: Text(l10n.actionRecordExpense),
               ),
-            if (role.can(Permission.stock))
+            if (AppConfig.stockEnabled && role.can(Permission.stock))
               OutlinedButton.icon(
                 style: outlinedStyle,
                 onPressed: _buyStock,
@@ -320,7 +321,7 @@ class _UserDashboardPageState extends BaseStatefulState<UserDashboardPage> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (state.lowStock.isNotEmpty) ...[
+              if (AppConfig.stockEnabled && state.lowStock.isNotEmpty) ...[
                 Card(
                   color: CustomColors.surfaceCriticalSubdued,
                   child: ListTile(

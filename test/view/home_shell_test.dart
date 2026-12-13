@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:upsi_accounting/app/config/app_config.dart';
 import 'package:upsi_accounting/app/model/company/company_model.dart';
 import 'package:upsi_accounting/app/model/network/my_response.dart';
 import 'package:upsi_accounting/app/view/app.dart';
 import 'package:upsi_accounting/app/view/home/home_shell.dart';
 import 'package:upsi_accounting/app/viewmodel/accounts/chart_of_accounts_view_model.dart';
+import 'package:upsi_accounting/app/viewmodel/admin/account_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/auth/auth_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/company/company_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/dashboard/dashboard_view_model.dart';
 import 'package:upsi_accounting/app/viewmodel/journal/journal_view_model.dart';
 
+import '../viewmodel/admin_view_models_test.dart' show FakeAdminRepository;
 import '../viewmodel/auth_and_company_view_model_test.dart' show FakeAuthRepository, FakeCompanyRepository;
 import '../viewmodel/chart_of_accounts_view_model_test.dart' show FakeAccountRepository;
 import '../viewmodel/inventory_view_models_test.dart' show FakeInventoryRepository;
@@ -34,6 +37,7 @@ Future<void> _pump(WidgetTester tester, Size size, {MemberRole role = MemberRole
 
   await tester.pumpWidget(MultiProvider(
     providers: [
+      ChangeNotifierProvider(create: (_) => AccountViewModel(repository: FakeAdminRepository())),
       ChangeNotifierProvider.value(value: company),
       ChangeNotifierProvider(
         create: (_) => DashboardViewModel(
@@ -64,7 +68,8 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Money you have now'), findsOneWidget);
 
-    expect(find.text('Stock'), findsOneWidget); // tab label; the tab itself loads on first visit
+    // Tab label; the tab itself loads on first visit. Hidden while Stock is off.
+    expect(find.text('Stock'), AppConfig.stockEnabled ? findsOneWidget : findsNothing);
     await tester.tap(find.text('More').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Reports'));
@@ -124,14 +129,21 @@ void main() {
 
   testWidgets('tabs follow the role', (tester) async {
     await _pump(tester, const Size(390, 844), role: MemberRole.inventoryStaff);
-    final labels = tester.widget<BottomNavigationBar>(find.byType(BottomNavigationBar)).items.map((i) => i.label);
-    expect(labels, ['Stock', 'More']);
+    if (AppConfig.stockEnabled) {
+      final labels = tester.widget<BottomNavigationBar>(find.byType(BottomNavigationBar)).items.map((i) => i.label);
+      expect(labels, ['Stock', 'More']);
+    } else {
+      // Only More is left, and a navigation bar needs two items: shown bare.
+      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.text('Profile'), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a viewer gets the read-only tabs and no quick actions', (tester) async {
     await _pump(tester, const Size(390, 844), role: MemberRole.viewer);
     final labels = tester.widget<BottomNavigationBar>(find.byType(BottomNavigationBar)).items.map((i) => i.label);
-    expect(labels, ['Home', 'Spend', 'Stock', 'More']);
+    expect(labels, ['Home', 'Spend', if (AppConfig.stockEnabled) 'Stock', 'More']);
     expect(find.text('Owner put money in'), findsNothing); // viewers get no quick actions
   });
 }

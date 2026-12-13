@@ -91,6 +91,9 @@ void main() {
     await _pumpAt(tester, const Size(390, 844));
     final tile = find.text('Journal entry · Nov 3, 2026 · JE-0002');
     await tester.scrollUntilVisible(tile, 200, scrollable: find.byType(Scrollable).last);
+    // scrollUntilVisible can stop with the tile just past the screen edge.
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(find.text('Accounting entry'), findsOneWidget);
